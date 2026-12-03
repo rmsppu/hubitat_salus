@@ -9,14 +9,13 @@
  *  - CoCoHue - Hue Bridge Integration
  */
 
-/* Id: f61d23b */
-/* Date: 2026-12-03 17:41:17 */
-/* Commit: 300 */
+/* Id: ccdb44d */
+/* Date: 2026-12-03 18:41:56 */
+/* Commit: 302 */
 
 #include Salus_for_Hubitat.SalusCommon
 
 import groovy.json.JsonSlurper
-import java.security.MessageDigest
 
 @Field static final Integer POLL_INTERVAL_MINUTES = 5
 @Field static final Integer MAX_COMMAND_RETRIES = 3
@@ -882,51 +881,32 @@ void euidTestResponseHandler(response) {
     } else if (response.status == 200) {
         try {
             log.debug "EUID test: Starting decryption process"
-            // Try to decrypt and parse response
+            // Decrypt the response data using the EUID-based key (same as handleGatewayResponse)
+            // response.data may be String or byte[] depending on Hubitat version
             byte[] responseData = response.data
-            log.debug "Response data type: ${responseData?.class?.name}, length: ${responseData?.length}"
             if (responseData instanceof String) {
-                log.debug "Response data is String, first 100 chars: ${responseData.substring(0, Math.min(100, responseData.length()))}"
-                log.debug "Full response string length: ${responseData.length()}"
-                log.debug "First 200 chars of response: ${responseData.substring(0, Math.min(200, responseData.length()))}"
-                // Try to decode as base64 first
-                try {
-                    responseData = responseData.decodeBase64()
-                    log.debug "Successfully decoded base64, byte array length: ${responseData.length}"
-                } catch (e) {
-                    log.warn "Failed to decode base64, using raw bytes: ${e.message}"
-                    responseData = responseData.getBytes("UTF-8")
-                }
-            } else if (responseData instanceof byte[]) {
-                log.debug "Response data is byte[], first 100 bytes (hex): ${responseData[0..Math.min(99, responseData.length-1)].collect { String.format('%02x', it) }.join(' ')}"
+                // Convert base64 encoded string to byte array
+                responseData = responseData.decodeBase64()
             }
-            log.debug "After base64 handling - responseData length: ${responseData.length}"
-            log.debug "First 32 bytes (hex): ${responseData[0..Math.min(31, responseData.length-1)].collect { String.format('%02x', it) }.join(' ')}"
-            // Generate key for manual decryption test
-            def md = MessageDigest.getInstance("MD5")
-            def keyMaterial = md.digest("Salus-${state.euidToken.toLowerCase()}".getBytes())
-            def key = new byte[32]
-            for (int i = 0; i < 16; i++) {
-                key[i] = keyMaterial[i]
-            }
-            log.debug "Generated key first 16 bytes (hex): ${key[0..15].collect { String.format('%02x', it) }.join(' ')}"
             String decryptedData = decryptPayload(responseData, state.euidToken)
             log.debug "Decrypted data length: ${decryptedData?.length()}, first 200 chars: ${decryptedData?.substring(0, Math.min(200, decryptedData.length()))}"
-            if (decryptedData) {
-                log.debug "Decrypted data as hex bytes: ${decryptedData.getBytes('UTF-8')[0..Math.min(63, decryptedData.getBytes('UTF-8').length-1)].collect { String.format('%02x', it) }.join(' ')}"
-            }
+
+            // Parse the decrypted JSON response
             def parsedData = new JsonSlurper().parseText(decryptedData)
-            if (parsedData && parsedData instanceof Map) {
-                result = [success: true, message: "EUID test successful - encrypted communication working", failureLayer: "none"]
-            } else {
-                result = [success: false, message: "Gateway responded but returned invalid data format", failureLayer: "layer7_protocol"]
+            
+            // Validate response structure
+            if (!parsedData || !(parsedData instanceof Map)) {
+                throw new Exception("Invalid response structure: not a JSON object")
             }
+            
+            log.debug "Gateway response structure: ${parsedData?.keySet()?.join(', ') ?: 'empty'}"
+            
+            result = [success: true, message: "EUID test successful - encrypted communication working", failureLayer: "none"]
         } catch (Exception e) {
             // Decryption failure - likely incorrect EUID or encryption mismatch
             def layer = "layer7_crypto"
             def detail = "EUID test failed - decryption/parsing error: ${e.message}. Please verify the EUID is correct (16 hex characters from gateway label)."
             log.error "Decryption error: ${e.message}"
-            log.error "Decrypted data that failed to parse: ${decryptedData?.substring(0, Math.min(500, decryptedData?.length() ?: 0))}"
             e.printStackTrace()
             result = [success: false, message: detail, failureLayer: layer]
         }
