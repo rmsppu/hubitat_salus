@@ -9,9 +9,9 @@
  *  - CoCoHue - Hue Bridge Integration
  */
 
-/* Id: 6479f0f */
-/* Date: 2026-12-03 16:17:20 */
-/* Commit: 296 */
+/* Id: da1cc8e */
+/* Date: 2026-12-03 16:20:15 */
+/* Commit: 297 */
 
 #include Salus_for_Hubitat.SalusCommon
 
@@ -822,6 +822,8 @@ void testEuidCommunication(String gatewayIP, String euidToken) {
     log.debug "EUID test: requestBody=$requestBody"
     log.debug "EUID test: encrypted length=${encrypted.length}, first 50 bytes (hex): ${encrypted[0..Math.min(49, encrypted.length-1)].collect { String.format('%02x', it) }.join(' ')}"
     
+    log.debug "EUID test: About to create params and call httpPost"
+    
     // Use async HTTP POST with callback
     log.debug "EUID test: Sending httpPost to ${gatewayIP}"
     def params = [
@@ -832,11 +834,18 @@ void testEuidCommunication(String gatewayIP, String euidToken) {
         timeout: state.httpTimeout
     ]
     log.debug "httpPost params: ${params}"
-    httpPost(params) { response ->
-        log.debug "httpPost callback invoked with response status: ${response?.status}"
-        euidTestResponseHandler(response)
+    try {
+        log.debug "EUID test: Calling httpPost..."
+        httpPost(params) { response ->
+            log.debug "httpPost callback invoked with response status: ${response?.status}"
+            euidTestResponseHandler(response)
+        }
+        log.debug "httpPost call completed (async)"
+    } catch (Exception e) {
+        log.error "httpPost call threw exception: ${e.message}"
+        e.printStackTrace()
+        throw e
     }
-    log.debug "httpPost call completed (async)"
 
 /**
  * Handle EUID test response
