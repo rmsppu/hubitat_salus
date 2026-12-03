@@ -1,0 +1,40 @@
+{
+  "files": {
+    "libs/SalusCommon.groovy": {
+      "type": "library",
+      "id": 35,
+      "name": "SalusCommon",
+      "namespace": "Salus_for_Hubitat"
+    },
+    "drivers/SalusSwitch.groovy": {
+      "type": "driver",
+      "id": 2077,
+      "name": "Salus Switch (Status Only)",
+      "namespace": "Salus_for_Hubitat"
+    },
+    "drivers/SalusThermostat.groovy": {
+      "type": "driver",
+      "id": 2078,
+      "name": "Salus Thermostat",
+      "namespace": "Salus_for_Hubitat"
+    },
+    "apps/SalusGatewayConnector.groovy": {
+      "type": "app",
+      "id": 1163,
+      "name": "Salus Gateway Connector",
+      "namespace": "Salus_for_Hubitat"
+    },
+    "apps/SalusSwitchController.groovy": {
+      "type": "app",
+      "id": 1159,
+      "name": "Salus Switch Controller",
+      "namespace": "Salus_for_Hubitat"
+    },
+    "apps/SalusThermostatController.groovy": {
+      "type": "app",
+      "id": 1161,
+      "name": "Salus Thermostat Controller",
+      "namespace": "Salus_for_Hubitat"
+    }
+  }
+}
