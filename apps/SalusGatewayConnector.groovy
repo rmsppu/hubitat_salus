@@ -9,9 +9,9 @@
  *  - CoCoHue - Hue Bridge Integration
  */
 
-/* Id: 5d2b8cc */
-/* Date: 2026-12-03 15:51:54 */
-/* Commit: 295 */
+/* Id: 6479f0f */
+/* Date: 2026-12-03 16:17:20 */
+/* Commit: 296 */
 
 #include Salus_for_Hubitat.SalusCommon
 
@@ -823,6 +823,7 @@ void testEuidCommunication(String gatewayIP, String euidToken) {
     log.debug "EUID test: encrypted length=${encrypted.length}, first 50 bytes (hex): ${encrypted[0..Math.min(49, encrypted.length-1)].collect { String.format('%02x', it) }.join(' ')}"
     
     // Use async HTTP POST with callback
+    log.debug "EUID test: Sending httpPost to ${gatewayIP}"
     def params = [
         uri: "http://${gatewayIP}:80/deviceid/read",
         contentType: "application/json",
@@ -830,10 +831,12 @@ void testEuidCommunication(String gatewayIP, String euidToken) {
         headers: ["content-type":"application/json"],
         timeout: state.httpTimeout
     ]
+    log.debug "httpPost params: ${params}"
     httpPost(params) { response ->
+        log.debug "httpPost callback invoked with response status: ${response?.status}"
         euidTestResponseHandler(response)
     }
-}
+    log.debug "httpPost call completed (async)"
 
 /**
  * Handle EUID test response
