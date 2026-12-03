@@ -9,9 +9,9 @@
  *  - CoCoHue - Hue Bridge Integration
  */
 
-/* Id: 04b20f8 */
-/* Date: 2026-12-03 13:36:51 */
-/* Commit: 277 */
+/* Id: cd3082e */
+/* Date: 2026-12-03 13:46:14 */
+/* Commit: 279 */
 
 #include Salus_for_Hubitat.SalusCommon
 
@@ -237,87 +237,89 @@ Boolean isConfigured() {
 
 /**
  * Get temperature unit preference from Hubitat settings.
- * Returns "F" for Fahrenheit, "C" for Celsius.
- */
-String getTemperatureUnit() {
-    return settings?.temperatureUnit ?: "C"
-}
+    * Returns "F" for Fahrenheit, "C" for Celsius.
+    */
+   String getTemperatureUnit() {
+       return settings?.temperatureUnit ?: "C"
+   }
 
-def pageMain() {
-    dynamicPage(name: "pageMain", uninstall: true, install: true) {
-        section("Salus Gateway Configuration") {
-            input "gatewayIP", "string", title: "Gateway IP Address", 
-                  description: "IP or hostname of your Salus UG600 gateway", 
-                  required: true
-            input "euidToken", "string", title: "EUID Token", 
-                  description: "EUID from gateway label", 
-                  required: true, secure: true
-            input "pollInterval", "enum", title: "Polling Interval (minutes)", 
-                  options: [1:"1 min", 2:"2 min", 5:"5 min", 10:"10 min", 15:"15 min", 30:"30 min"],
-                  defaultValue: 5
-            input "httpTimeout", "enum", title: "HTTP Request Timeout (seconds)", 
-                  options: [5:"5 sec", 10:"10 sec", 15:"15 sec", 20:"20 sec", 30:"30 sec"],
-                  defaultValue: 10
-            input "temperatureUnit", "enum", title: "Temperature Unit", 
-                  options: ["C":"Celsius (°C)", "F":"Fahrenheit (°F)"],
-                  defaultValue: "C"
-            // Test IP connectivity button
-            if (settings.gatewayIP) {
-                input "testConnectionBtn", "button", title: "Test IP Connectivity", 
-                      description: "Test basic IP connectivity to the Salus Gateway (ping + HTTP GET)", 
-                      submitOnChange: false,
-                      required: false
-            }
-        }
-        section("Connection Status") {
-            paragraph "Status: ${state.gatewayStatus ?: 'unknown'}"
-            paragraph "Devices: ${state.deviceMap?.size() ?: 0}"
-            if (state.failedConnectionAttempts && state.failedConnectionAttempts > 0) {
-                paragraph "Failed connection attempts: ${state.failedConnectionAttempts}"
-            }
-            if (state.gatewayStatus == "gateway_unreachable") {
-                paragraph "Unable to reach Salus Gateway - automatic polling paused"
-                input "resetConnection", "bool", title: "Reset Connection & Resume Polling", 
-                      description: "Reset the failed attempt counter and immediately retry connecting to the Salus Gateway", 
-                      defaultValue: false
-            }
-            // Show test connection result if available
-            if (state.testConnectionResult) {
-                if (state.testConnectionResult.success) {
-                    paragraph "✅ IP connectivity test successful: ${state.testConnectionResult.message} [${state.testConnectionResult.failureLayer ?: 'none'}]"
-                } else {
-                    paragraph "❌ IP connectivity test failed: ${state.testConnectionResult.message} [${state.testConnectionResult.failureLayer ?: 'unknown'}]"
-                }
-            }
-            // Test EUID/logical connectivity button
-            if (state.testConnectionResult?.success && settings.euidToken) {
-                input "testEuidBtn", "button", title: "Test EUID / Logical Communication", 
-                      description: "Test full encrypted communication with the Salus Gateway using the provided EUID", 
-                      submitOnChange: false,
-                      required: false
-            }
-            // Show EUID test result if available
-            if (state.euidTestResult) {
-                if (state.euidTestResult.success) {
-                    paragraph "✅ EUID test successful: ${state.euidTestResult.message} [${state.euidTestResult.failureLayer ?: 'none'}]"
-                } else {
-                    paragraph "❌ EUID test failed: ${state.euidTestResult.message} [${state.euidTestResult.failureLayer ?: 'unknown'}]"
-                }
-            }
-        }
-        section("Debug Logging") {
-            input "enableDebug", "bool", title: "Enable Debug Logging", 
-                  description: "Enable enhanced debug logging for gateway communication, encryption, and device state updates (auto-disables after 30 minutes)", 
-                  defaultValue: false
-            if (settings?.enableDebug) {
-                paragraph "⚠️ Warning: Persistent debug logging generates significant log activity and may affect Hubitat performance."
-                input "enablePersistentDebug", "bool", title: "Enable Persistent Debug Logging", 
-                      description: "Keep debug logging enabled permanently (does not auto-disable after 30 minutes)", 
-                      defaultValue: false
-            }
-        }
-    }
-}
+   def pageMain() {
+       dynamicPage(name: "pageMain", uninstall: true, install: true) {
+           section("Salus Gateway Configuration") {
+               input "gatewayIP", "string", title: "Gateway IP Address", 
+                     description: "IP or hostname of your Salus UG600 gateway", 
+                     required: true
+               input "euidToken", "string", title: "EUID Token", 
+                     description: "EUID from gateway label", 
+                     required: true, secure: true
+               input "pollInterval", "enum", title: "Polling Interval (minutes)", 
+                     options: [1:"1 min", 2:"2 min", 5:"5 min", 10:"10 min", 15:"15 min", 30:"30 min"],
+                     defaultValue: 5
+               input "httpTimeout", "enum", title: "HTTP Request Timeout (seconds)", 
+                     options: [5:"5 sec", 10:"10 sec", 15:"15 sec", 20:"20 sec", 30:"30 sec"],
+                     defaultValue: 10
+               input "temperatureUnit", "enum", title: "Temperature Unit", 
+                     options: ["C":"Celsius (°C)", "F":"Fahrenheit (°F)"],
+                     defaultValue: "C"
+               // Test IP connectivity button
+               if (settings.gatewayIP) {
+                   input "testConnectionBtn", "button", title: "Test IP Connectivity", 
+                         description: "Test basic IP connectivity to the Salus Gateway (ping + HTTP GET)", 
+                         submitOnChange: false,
+                         required: false
+               }
+               // Show IP test result immediately below button
+               if (state.testConnectionResult) {
+                   if (state.testConnectionResult.success) {
+                       paragraph "✅ IP connectivity test successful"
+                   } else {
+                       paragraph "❌ IP connectivity test failed: ${state.testConnectionResult.message} [${state.testConnectionResult.failureLayer ?: 'unknown'}]"
+                   }
+               }
+           }
+           section("EUID / Logical Communication Test") {
+               // Test EUID/logical connectivity button
+               if (state.testConnectionResult?.success && settings.euidToken) {
+                   input "testEuidBtn", "button", title: "Test EUID / Logical Communication", 
+                         description: "Test full encrypted communication with the Salus Gateway using the provided EUID", 
+                         submitOnChange: false,
+                         required: false
+               }
+               // Show EUID test result immediately below button
+               if (state.euidTestResult) {
+                   if (state.euidTestResult.success) {
+                       paragraph "✅ EUID test successful"
+                   } else {
+                       paragraph "❌ EUID test failed: ${state.euidTestResult.message} [${state.euidTestResult.failureLayer ?: 'unknown'}]"
+                   }
+               }
+           }
+           section("Connection Status") {
+               paragraph "Status: ${state.gatewayStatus ?: 'unknown'}"
+               paragraph "Devices: ${state.deviceMap?.size() ?: 0}"
+               if (state.failedConnectionAttempts && state.failedConnectionAttempts > 0) {
+                   paragraph "Failed connection attempts: ${state.failedConnectionAttempts}"
+               }
+               if (state.gatewayStatus == "gateway_unreachable") {
+                   paragraph "Unable to reach Salus Gateway - automatic polling paused"
+                   input "resetConnection", "bool", title: "Reset Connection & Resume Polling", 
+                         description: "Reset the failed attempt counter and immediately retry connecting to the Salus Gateway", 
+                         defaultValue: false
+               }
+           }
+           section("Debug Logging") {
+               input "enableDebug", "bool", title: "Enable Debug Logging", 
+                     description: "Enable enhanced debug logging for gateway communication, encryption, and device state updates (auto-disables after 30 minutes)", 
+                     defaultValue: false
+               if (settings?.enableDebug) {
+                   paragraph "⚠️ Warning: Persistent debug logging generates significant log activity and may affect Hubitat performance."
+                   input "enablePersistentDebug", "bool", title: "Enable Persistent Debug Logging", 
+                         description: "Keep debug logging enabled permanently (does not auto-disable after 30 minutes)", 
+                         defaultValue: false
+               }
+           }
+       }
+   }
 
 /**
  * Fetch gateway data (async HTTP call)
