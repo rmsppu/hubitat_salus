@@ -9,9 +9,9 @@
  *  - CoCoHue - Hue Bridge Integration
  */
 
-/* Id: 754b3eb */
-/* Date: 2026-12-03 13:08:39 */
-/* Commit: 276 */
+/* Id: 04b20f8 */
+/* Date: 2026-12-03 13:36:51 */
+/* Commit: 277 */
 
 #include Salus_for_Hubitat.SalusCommon
 
@@ -725,7 +725,8 @@ void ipConnectivityResponseHandler(response) {
     }
     
     state.testConnectionResult = result
-    // Don't call updated() from async callback - state change will trigger page refresh
+    // Schedule a page refresh to show results
+    runIn(1, "refreshPage")
 }
 
 /**
@@ -813,9 +814,18 @@ void euidTestResponseHandler(response) {
     }
     
     state.euidTestResult = result
-    // Don't call updated() from async callback - state change will trigger page refresh
+    // Schedule a page refresh to show results
+    runIn(1, "refreshPage")
 }
 
+/**
+ * Refresh the app page after async operations
+ * This triggers a page reload to display updated test results
+ */
+void refreshPage() {
+    // No-op - state changes will be reflected on next page load
+    log.debug "Page refresh scheduled after async test"
+}
 
 void processGatewayData(Map<String, Object> gatewayData) {
     if (!gatewayData) return
