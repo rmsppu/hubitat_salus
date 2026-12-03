@@ -231,6 +231,13 @@ Recent changes to `SalusGatewayConnector.groovy` that also apply to local2gatewa
 - Connection refused: "Please verify the gateway IP address is correct and gateway is powered on"
 - Timeout: "Please check the gateway IP address and network connectivity"
 
+**EUID Input Validation:**
+- Validator checks: exactly 16 chars, only hex (0-9, A-F), not all same char
+- Error messages guide user on format requirements
+
+**EUID Test Failure Messages:**
+- Decryption failure: "Please verify the EUID is correct (16 hex characters from gateway label)"
+
 **EUID Test Debug Logging:**
 - Added detailed logging of response data (raw bytes, base64, decrypted) to diagnose JSON parsing failures
 - Logs response data type, raw bytes (hex dump), base64 preview, decrypted preview
