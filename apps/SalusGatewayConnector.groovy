@@ -9,9 +9,9 @@
  *  - CoCoHue - Hue Bridge Integration
  */
 
-/* Id: 872111c */
-/* Date: 2026-12-03 14:27:28 */
-/* Commit: 290 */
+/* Id: f04ea8f */
+/* Date: 2026-12-03 14:29:12 */
+/* Commit: 291 */
 
 #include Salus_for_Hubitat.SalusCommon
 
@@ -63,7 +63,8 @@ void updated() {
         unschedule("disableDebugLogging")
     }
     
-    // Validate EUID format first - if invalid, don't proceed and keep page open
+        // Validate EUID format first - if invalid, don't proceed and keep page open
+    log.debug "Validating EUID: '${settings.euidToken}' (length: ${settings.euidToken?.length() ?: 0})"
     String euidError = validateEuid(settings.euidToken)
     if (euidError) {
         log.error "EUID validation failed: ${euidError}"
@@ -71,6 +72,8 @@ void updated() {
         runIn(1, "refreshPage")
         // Throw exception to prevent page from closing
         throw new InvalidSettingException(euidError)
+    } else {
+        log.debug "EUID validation passed"
     }
     
     // Auto-run connectivity tests in sequence during installation/update
@@ -138,6 +141,7 @@ void testEuidBtn() {
  * Returns error message string on failure, null on success (Hubitat validator pattern)
  */
 String validateEuid(String value) {
+    log.debug "validateEuid called with value: '${value}' (length: ${value?.length() ?: 0})"
     if (!value) {
         return "EUID is required"
     }
@@ -769,6 +773,7 @@ void testIpConnectivity(String gatewayIP) {
  * Handle IP connectivity test response
  */
 void ipConnectivityResponseHandler(response) {
+    log.debug "ipConnectivityResponseHandler called with status: ${response.status}"
     Map result
     if (response.status < 0) {
         // Network/TCP layer failure
@@ -783,6 +788,7 @@ void ipConnectivityResponseHandler(response) {
         result = [success: false, message: "Gateway returned HTTP ${response.status}", failureLayer: "layer7_http"]
     }
     
+    log.debug "IP test result: ${result}"
     state.testConnectionResult = result
     // Schedule a page refresh to show results
     runIn(1, "refreshPage")
@@ -864,6 +870,7 @@ void euidTestResponseHandler(response) {
                 log.debug "Response data is byte[], first 100 bytes (hex): ${responseData[0..Math.min(99, responseData.length-1)].collect { String.format('%02x', it) }.join(' ')}"
             }
             log.debug "About to decrypt with EUID: ${state.euidToken}, data length: ${responseData.length}"
+            log.debug "Response data first 32 bytes (hex): ${responseData[0..Math.min(31, responseData.length-1)].collect { String.format('%02x', it) }.join(' ')}"
             String decryptedData = decryptPayload(responseData, state.euidToken)
             log.debug "Decrypted data length: ${decryptedData?.length()}, first 200 chars: ${decryptedData?.substring(0, Math.min(200, decryptedData.length()))}"
             def parsedData = new JsonSlurper().parseText(decryptedData)
