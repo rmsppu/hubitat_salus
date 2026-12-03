@@ -9,9 +9,9 @@
  *  - CoCoHue - Hue Bridge Integration
  */
 
-/* Id: 7d9a8ee */
-/* Date: 2026-12-03 01:24:17 */
-/* Commit: 266 */
+/* Id: df5a604 */
+/* Date: 2026-12-03 01:49:10 */
+/* Commit: 267 */
 
 #include Salus_for_Hubitat.SalusCommon
 
@@ -98,6 +98,24 @@ void testEuidBtn() {
     log.info "EUID/Logical communication test requested via button"
     testEuidCommunication(settings.gatewayIP, settings.euidToken)
     // Async callback will call updated() to refresh page with results
+}
+
+/**
+ * Hubitat app button handler - routes button clicks to appropriate methods
+ * @param buttonName The name of the button that was clicked
+ */
+void appButtonHandler(String buttonName) {
+    log.debug "Button clicked: ${buttonName}"
+    switch (buttonName) {
+        case "testConnectionBtn":
+            testConnectionBtn()
+            break
+        case "testEuidBtn":
+            testEuidBtn()
+            break
+        default:
+            log.warn "Unknown button: ${buttonName}"
+    }
 }
 
 void deleted() {
