@@ -242,11 +242,18 @@ Recent changes to `SalusGatewayConnector.groovy` that also apply to local2gatewa
 - Added detailed logging of response data (raw bytes, base64, decrypted) to diagnose JSON parsing failures
 - Logs response data type, raw bytes (hex dump), base64 preview, decrypted preview
 
+**Syntax Fixes:**
+- Fixed validateEuid() function with proper loop syntax (while loop instead of for)
+- Improved EUID test result display with boolean variable for positive check
+- Fixed connection status display with proper boolean checks
+- Various syntax fixes for Groovy compatibility
+
 ### Known Issues / Pending
 1. The script runs the class loading logic twice (appears to be a Groovy script execution quirk) - needs investigation
 2. Could optimize to avoid double class loading
 3. EUID test with valid EUID still failing - need to analyze debug logs for decryption/parsing issue
 4. Auto-run connectivity tests during installation - UI flow needs verification
+5. Hubitat app syntax requires Hubitat-specific environment (standalone groovyc has issues with Hubitat-specific constructs)
 
 ---
 
