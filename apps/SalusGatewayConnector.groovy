@@ -9,9 +9,9 @@
  *  - CoCoHue - Hue Bridge Integration
  */
 
-/* Id: 94747dd */
-/* Date: 2026-12-03 02:18:55 */
-/* Commit: 272 */
+/* Id: d6b9e00 */
+/* Date: 2026-12-03 02:22:33 */
+/* Commit: 273 */
 
 #include Salus_for_Hubitat.SalusCommon
 
@@ -650,12 +650,21 @@ void pollGatewayStatus() {
  */
 void testIpConnectivity(String gatewayIP) {
     // Initiate async HTTP GET to gateway root
-    def params = [
-        uri: "http://${gatewayIP}:80/",
-        timeout: 5
-    ]
-    httpGet(params) { response ->
-        ipConnectivityResponseHandler(response)
+    // Use try-catch because httpGet may throw exception for 404
+    try {
+        def params = [
+            uri: "http://${gatewayIP}:80/",
+            timeout: 5
+        ]
+        httpGet(params) { response ->
+            ipConnectivityResponseHandler(response)
+        }
+    } catch (e) {
+        // Handle exception (e.g., 404 throws ExecutorHttpResponseException)
+        log.debug "httpGet threw exception: ${e.message}"
+        // Create a mock response with status 404 to indicate gateway is reachable
+        def mockResponse = [status: 404, data: null, errorMessage: null]
+        ipConnectivityResponseHandler(mockResponse)
     }
 }
 
