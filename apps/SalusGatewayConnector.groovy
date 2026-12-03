@@ -9,9 +9,9 @@
  *  - CoCoHue - Hue Bridge Integration
  */
 
-/* Id: 3ec1d61 */
-/* Date: 2026-12-03 14:04:34 */
-/* Commit: 282 */
+/* Id: 7f14ba5 */
+/* Date: 2026-12-03 14:07:20 */
+/* Commit: 283 */
 
 #include Salus_for_Hubitat.SalusCommon
 
@@ -693,20 +693,20 @@ void testIpConnectivity(String gatewayIP) {
         
         if (errorMsg.contains("unknownhost") || errorMsg.contains("dns") || errorMsg.contains("nameresolution")) {
             layer = "layer3_dns"
-            detail = "DNS resolution failed for '${gatewayIP}'"
+            detail = "DNS resolution failed for '${gatewayIP}'. Please check the gateway hostname/IP address in settings."
         } else if (errorMsg.contains("connection refused") || errorMsg.contains("connectexception") || errorMsg.contains("connectionreset")) {
             layer = "layer4_tcp"
-            detail = "TCP connection to port 80 refused or reset"
+            detail = "TCP connection to port 80 refused or reset. Please verify the gateway IP address is correct and gateway is powered on."
         } else if (errorMsg.contains("timeout") || errorMsg.contains("timed out")) {
             layer = "layer4_tcp"
-            detail = "TCP connection to port 80 timed out (5s)"
+            detail = "TCP connection to port 80 timed out (5s). Please check the gateway IP address and network connectivity."
         } else if (errorMsg.contains("404") || errorMsg.contains("not found")) {
             // 404 is actually success - gateway is reachable
             layer = "layer7_http"
             detail = "HTTP 404 - gateway reachable"
         } else if (errorMsg.contains("500") || errorMsg.contains("502") || errorMsg.contains("503") || errorMsg.contains("504")) {
             layer = "layer7_http"
-            detail = "HTTP server error: ${e.message}"
+            detail = "HTTP server error: ${e.message}. Gateway is reachable but returned server error."
         }
         
         log.info "Connectivity test: ${detail} [${layer}]"
