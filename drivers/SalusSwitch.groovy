@@ -18,7 +18,6 @@
  *  - Hubitat apps may send on/off commands to this virtual device
  *  - Driver on/off methods log warning and do NOT change state
  *  - All pump/relay control MUST go through Salus Gateway directly
- *  - Child app command method returns success but does not forward to gateway
  *  
  *  BUILD AND TEST:
  *  - Install SalusCommon library first -- Libraries Code
@@ -30,6 +29,10 @@
  *  - Test: Verify switch state updates when relay zone changes on gateway
  *  - Test: Send on/off command from Hubitat dashboard - should log warning but not change state
  */
+
+/* Id: f0570cc */
+/* Date: 2026-09-28 23:44:25 */
+/* Commit: 264 */
 
 #include Salus_for_Hubitat.SalusCommon
 
@@ -63,22 +66,22 @@ metadata {
 }
 
 def installed() {
-    log.debug "Installed Salus Switch (Status Only) device"
+    if (settings?.logEnable) log.debug "Installed Salus Switch (Status Only) device"
     initialize()
 }
 
 def updated() {
-    log.debug "Updated Salus Switch (Status Only) device"
+    if (settings?.logEnable) log.debug "Updated Salus Switch (Status Only) device"
     initialize()
 }
 
 def deleted() {
-    log.debug "Deleted Salus Switch (Status Only) device"
+    if (settings?.logEnable) log.debug "Deleted Salus Switch (Status Only) device"
     cleanup()
 }
 
 def initialize() {
-    log.debug "Initializing Salus Switch (Status Only) device"
+    if (settings?.logEnable) log.debug "Initializing Salus Switch (Status Only) device"
     
     // Initialize state if needed
     if (!state.initialized) {
@@ -94,7 +97,7 @@ def initialize() {
 }
 
 def cleanup() {
-    log.debug "Cleaning up Salus Switch (Status Only) device"
+    if (settings?.logEnable) log.debug "Cleaning up Salus Switch (Status Only) device"
     // Any cleanup needed
 }
 
@@ -106,7 +109,7 @@ def cleanup() {
  * Salus gateway.
  */
 def on() {
-    log.debug "Switch 'on' command received"
+    if (settings?.logEnable) log.debug "Switch 'on' command received"
     log.warn "Direct control of Salus switch ${state.deviceName} is not supported via Hubitat. " +
             "All control must go through the Salus gateway. Command ignored."
     
@@ -124,7 +127,7 @@ def on() {
  * Salus gateway.
  */
 def off() {
-    log.debug "Switch 'off' command received"
+    if (settings?.logEnable) log.debug "Switch 'off' command received"
     log.warn "Direct control of Salus switch ${state.deviceName} is not supported via Hubitat. " +
             "All control must go through the Salus gateway. Command ignored."
     
@@ -138,7 +141,7 @@ def off() {
  * Refresh the device state (get latest from gateway via parent app)
  */
 def refresh() {
-    log.debug "Refreshing Salus Switch (Status Only) device"
+    if (settings?.logEnable) log.debug "Refreshing Salus Switch (Status Only) device"
     // In a real implementation, we would request updated state from the parent app
     // which would get it from the gateway
     createEvent(name: "refresh", value: "refreshed", 
@@ -150,7 +153,7 @@ def refresh() {
  * Set switch attributes based on current state
  */
 void setSwitchAttributes() {
-    log.debug "Setting switch attributes"
+    if (settings?.logEnable) log.debug "Setting switch attributes"
     
     setAttribute("switch", state.switch)
     setAttribute("deviceName", state.deviceName)
@@ -175,7 +178,7 @@ void setSwitchAttributes() {
  * This is how the switch state gets updated - from status reports via the gateway
  */
 void updateState(Map<String, Object> newState) {
-    log.debug "Updating switch state: ${newState}"
+    if (settings?.logEnable) log.debug "Updating switch state: ${newState}"
     
     boolean stateChanged = false
     
@@ -217,6 +220,6 @@ void updateState(Map<String, Object> newState) {
  * Handle attribute changes (if needed)
  */
 def attributeChanged(String attributeName, Object value) {
-    log.debug "Attribute changed: ${attributeName} = ${value}"
+    if (settings?.logEnable) log.debug "Attribute changed: ${attributeName} = ${value}"
     // Handle any attribute change logic if needed
 }

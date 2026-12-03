@@ -9,13 +9,12 @@
  *  - CoCoHue - Hue Bridge Integration
  */
 
-/* Id: 5ecb7d1 */
-/* Date: 2026-09-28 23:36:28 */
-/* Commit: 263 */
+/* Id: f0570cc */
+/* Date: 2026-09-28 23:44:25 */
+/* Commit: 264 */
 
 #include Salus_for_Hubitat.SalusCommon
 
-import groovy.transform.Field
 import groovy.json.JsonSlurper
 
 @Field static final Integer POLL_INTERVAL_MINUTES = 5
@@ -139,6 +138,22 @@ Boolean validateSettings() {
         }
     }
     
+    if (settings.httpTimeout) {
+        def validTimeouts = [5, 10, 15, 20, 30]
+        if (!validTimeouts.contains(settings.httpTimeout as Integer)) {
+            log.warn "Invalid HTTP timeout: ${settings.httpTimeout}, using default"
+            settings.httpTimeout = 10
+        }
+    }
+    
+    if (settings.temperatureUnit) {
+        def validUnits = ["C", "F"]
+        if (!validUnits.contains(settings.temperatureUnit)) {
+            log.warn "Invalid temperature unit: ${settings.temperatureUnit}, using default"
+            settings.temperatureUnit = "C"
+        }
+    }
+    
     return valid
 }
 
@@ -148,6 +163,8 @@ void initialize() {
     if (!state.gatewayIP) state.gatewayIP = ""
     if (!state.euidToken) state.euidToken = ""
     if (!state.pollInterval) state.pollInterval = POLL_INTERVAL_MINUTES
+    if (!state.httpTimeout) state.httpTimeout = 10
+    if (!state.temperatureUnit) state.temperatureUnit = "C"
     if (!state.deviceMap) {
         state.deviceMap = new HashMap()
     }
@@ -214,6 +231,12 @@ def pageMain() {
             input "pollInterval", "enum", title: "Polling Interval (minutes)", 
                   options: [1:"1 min", 2:"2 min", 5:"5 min", 10:"10 min", 15:"15 min", 30:"30 min"],
                   defaultValue: 5
+            input "httpTimeout", "enum", title: "HTTP Request Timeout (seconds)", 
+                  options: [5:"5 sec", 10:"10 sec", 15:"15 sec", 20:"20 sec", 30:"30 sec"],
+                  defaultValue: 10
+            input "temperatureUnit", "enum", title: "Temperature Unit", 
+                  options: ["C":"Celsius (°C)", "F":"Fahrenheit (°F)"],
+                  defaultValue: "C"
             // Test IP connectivity button
             if (settings.gatewayIP) {
                 input "testConnectionBtn", "submit", title: "Test IP Connectivity", 
@@ -287,7 +310,7 @@ def fetchGatewayData() {
         httpPost([
             uri: state.gatewayIP, port: 80, path: "/deviceid/read",
             contentType: "application/json", body: encrypted,
-            headers: ["content-type":"application/json"], timeout: 10
+            headers: ["content-type":"application/json"], timeout: state.httpTimeout
         ], "handleGatewayResponse")
         
         return null  // Data is fetched asynchronously, actual processing in handleGatewayResponse
@@ -318,10 +341,27 @@ void handleGatewayResponse(response) {
     // Process successful response
     try {
         // Decrypt the response data using the EUID-based key
-        String decryptedData = decryptPayload(response.data, state.euidToken)
+        // response.data may be String or byte[] depending on Hubitat version
+        byte[] responseData = response.data
+        if (responseData instanceof String) {
+            // Convert base64 encoded string to byte array
+            responseData = responseData.decodeBase64()
+        }
+        String decryptedData = decryptPayload(responseData, state.euidToken)
         
         // Parse the decrypted JSON response
         def parsedData = new JsonSlurper().parseText(decryptedData)
+        
+        // Log the response structure for debugging (first time or on error)
+        if (isDebugEnabled()) {
+            log.debug "Gateway response structure: ${parsedData?.keySet()?.join(', ') ?: 'empty'}"
+            if (parsedData?.climate) {
+                log.debug "Climate devices: ${parsedData.climate.keySet()?.join(', ') ?: 'none'}"
+            }
+            if (parsedData?.switch) {
+                log.debug "Switch devices: ${parsedData.switch.keySet()?.join(', ') ?: 'none'}"
+            }
+        }
         
         // Validate response structure
         if (!parsedData || !(parsedData instanceof Map)) {
@@ -329,9 +369,43 @@ void handleGatewayResponse(response) {
         }
         
         // Convert parsed data to the format expected by processGatewayData
+        // Handle cases where climate/switch might be lists or other structures
+        Map<String, Object> climateData = [:]
+        Map<String, Object> switchData = [:]
+        
+        if (parsedData.climate) {
+            if (parsedData.climate instanceof Map) {
+                climateData = parsedData.climate
+            } else if (parsedData.climate instanceof List) {
+                // Handle list format if gateway returns array
+                parsedData.climate.eachWithIndex { item, idx ->
+                    if (item instanceof Map && item.id) {
+                        climateData[item.id] = item
+                    } else if (item instanceof Map) {
+                        climateData["climate_${idx}"] = item
+                    }
+                }
+            }
+        }
+        
+        if (parsedData.switch) {
+            if (parsedData.switch instanceof Map) {
+                switchData = parsedData.switch
+            } else if (parsedData.switch instanceof List) {
+                // Handle list format if gateway returns array
+                parsedData.switch.eachWithIndex { item, idx ->
+                    if (item instanceof Map && item.id) {
+                        switchData[item.id] = item
+                    } else if (item instanceof Map) {
+                        switchData["switch_${idx}"] = item
+                    }
+                }
+            }
+        }
+        
         Map<String, Object> gatewayData = [
-            climate: parsedData.climate ?: [:],
-            switch: parsedData.switch ?: [:]
+            climate: climateData,
+            switch: switchData
         ]
         
         processGatewayData(gatewayData)
@@ -348,7 +422,7 @@ void handleGatewayResponse(response) {
 }
 
 /**
- * Schedule a retry poll with exponential backoff
+ * Schedule a retry poll with exponential backoff and circuit breaker
  */
 void scheduleRetryPoll() {
     state.failedConnectionAttempts = (state.failedConnectionAttempts ?: 0) + 1
@@ -361,8 +435,26 @@ void scheduleRetryPoll() {
         log.info "Scheduling retry connection to Salus Gateway in ${delaySeconds}s (attempt ${state.failedConnectionAttempts}/${maxFailures})"
         runIn(delaySeconds, "pollGatewayStatus")
     } else {
-        log.error "Max consecutive failed connection attempts (${maxFailures}) reached - pausing automatic polling until manual recovery"
+        log.error "Max consecutive failed connection attempts (${maxFailures}) reached - enabling circuit breaker"
         setGatewayStatus("gateway_unreachable")
+        // Schedule circuit breaker recovery after 1 hour
+        if (!state.circuitBreakerScheduled) {
+            state.circuitBreakerScheduled = true
+            runIn(3600, "resetCircuitBreaker")
+            log.info "Circuit breaker activated - will attempt recovery in 1 hour"
+        }
+    }
+}
+
+/**
+ * Reset circuit breaker and resume polling
+ */
+void resetCircuitBreaker() {
+    log.info "Circuit breaker recovery - attempting to reconnect to gateway"
+    state.circuitBreakerScheduled = false
+    state.failedConnectionAttempts = 0
+    if (isConfigured()) {
+        connectToGateway()
     }
 }
 
@@ -391,6 +483,61 @@ void disconnectFromGateway() {
 void setGatewayStatus(String status) {
     state.gatewayStatus = status
     state.lastUpdate = status == "connected" ? new Date().format("yyyy-MM-dd HH:mm:ss") : null
+}
+
+
+/**
+ * Schedule periodic status polling based on configured interval
+ */
+void scheduleStatusPolling() {
+    // Unschedule any existing polling
+    unschedule("pollGatewayStatus")
+    
+    // Use pollInterval from settings, default to POLL_INTERVAL_MINUTES
+    int interval = settings?.pollInterval ?: POLL_INTERVAL_MINUTES
+    
+    // Schedule periodic polling using runEveryXMinutes
+    // For intervals not directly supported by runEveryXMinutes, use cron
+    if (interval <= 60) {
+        // Use runEveryXMinutes for intervals up to 60 minutes
+        if (interval == 1) {
+            runEvery1Minute("pollGatewayStatus")
+        } else if (interval == 2) {
+            runEvery2Minutes("pollGatewayStatus")
+        } else if (interval == 5) {
+            runEvery5Minutes("pollGatewayStatus")
+        } else if (interval == 10) {
+            runEvery10Minutes("pollGatewayStatus")
+        } else if (interval == 15) {
+            runEvery15Minutes("pollGatewayStatus")
+        } else if (interval == 30) {
+            runEvery30Minutes("pollGatewayStatus")
+        } else {
+            // For other intervals, use cron expression
+            String cronExpression = "0 */${interval} * * *"
+            schedule(cronExpression, "pollGatewayStatus")
+        }
+        log.debug "Scheduled status polling every ${interval} minutes"
+    } else {
+        // For intervals > 60 minutes, use cron
+        String cronExpression = "0 0 */${interval} * * *"
+        schedule(cronExpression, "pollGatewayStatus")
+        log.debug "Scheduled status polling every ${interval} minutes (via cron)"
+    }
+}
+
+/**
+ * Poll gateway for status data
+ * This method calls fetchGatewayData() which performs async HTTP request
+ */
+void pollGatewayStatus() {
+    log.debug "Polling gateway for status"
+    if (!isConfigured()) {
+        log.warn "Cannot poll gateway: not configured"
+        return
+    }
+    
+    fetchGatewayData()
 }
 
 
@@ -452,7 +599,7 @@ void testEuidCommunication(String gatewayIP, String euidToken) {
     httpPost([
         uri: gatewayIP, port: 80, path: "/deviceid/read",
         contentType: "application/json", body: encrypted,
-        headers: ["content-type":"application/json"], timeout: 10
+        headers: ["content-type":"application/json"], timeout: state.httpTimeout
     ], "euidTestResponseHandler")
 }
 
@@ -466,7 +613,11 @@ void euidTestResponseHandler(response) {
     } else if (response.status == 200) {
         try {
             // Try to decrypt and parse response
-            String decryptedData = decryptPayload(response.data, state.euidToken)
+            byte[] responseData = response.data
+            if (responseData instanceof String) {
+                responseData = responseData.decodeBase64()
+            }
+            String decryptedData = decryptPayload(responseData, state.euidToken)
             def parsedData = new JsonSlurper().parseText(decryptedData)
             if (parsedData && parsedData instanceof Map) {
                 result = [success: true, message: "EUID test successful - encrypted communication working"]
@@ -518,7 +669,7 @@ void processGatewayData(Map<String, Object> gatewayData) {
  * Send state update event to child app
  */
 void sendEventToChild(String deviceId, Map<String, Object> data, String deviceType) {
-    def deviceInfo = state.deviceMap?.get(deviceId)
+    def deviceInfo = getDeviceInfo(deviceId)
     if (deviceInfo && deviceInfo.childAppId) {
         def child = getChildApp(deviceInfo.childAppId)
         if (child) {
@@ -533,10 +684,7 @@ void createClimateChildDevice(String deviceId, Map<String, Object> data) {
     String childId = createChildApp("SalusThermostatController",
         [label: "${data.name ?: 'Thermostat'} Thermostat", installOnOpen: true])
     if (childId) {
-        state.deviceMap = state.deviceMap ?: [:]
-        // Store both child app ID and placeholder for virtual device DNI
-        // Child app will populate virtualDni when it creates the device
-        state.deviceMap[deviceId] = [childAppId: childId, virtualDni: null]
+        setDeviceInfo(deviceId, childId, null)
         configureClimateChildDevice(childId, deviceId, data)
     }
 }
@@ -545,8 +693,7 @@ void createSwitchChildDevice(String deviceId, Map<String, Object> data) {
     String childId = createChildApp("SalusSwitchController",
         [label: "${data.name ?: 'Switch'} Switch", installOnOpen: true])
     if (childId) {
-        state.deviceMap = state.deviceMap ?: [:]
-        state.deviceMap[deviceId] = [childAppId: childId, virtualDni: null]
+        setDeviceInfo(deviceId, childId, null)
         configureSwitchChildDevice(childId, deviceId, data)
     }
 }
@@ -559,6 +706,7 @@ void configureClimateChildDevice(String appId, String deviceId, Map<String, Obje
         child.updateSetting("deviceName", data.name ?: "Thermostat")
         child.updateSetting("deviceModel", data.model ?: "Unknown")
         child.updateSetting("parentAppId", this.app.id)
+        child.updateSetting("temperatureUnit", getTemperatureUnit())
         initializeClimateState(appId, data)
     }
 }
@@ -570,6 +718,7 @@ void configureSwitchChildDevice(String appId, String deviceId, Map<String, Objec
         child.updateSetting("deviceName", data.name ?: "Switch")
         child.updateSetting("deviceModel", data.model ?: "Unknown")
         child.updateSetting("parentAppId", this.app.id)
+        child.updateSetting("temperatureUnit", getTemperatureUnit())
         initializeSwitchState(appId, data)
     }
 }
@@ -602,7 +751,7 @@ void initializeSwitchState(String appId, Map<String, Object> data) {
 }
 
 void updateClimateChildDevice(String deviceId, Map<String, Object> data) {
-    def deviceInfo = state.deviceMap?.get(deviceId)
+    def deviceInfo = getDeviceInfo(deviceId)
     if (deviceInfo && deviceInfo.virtualDni) {
         def child = getChildDevice(deviceInfo.virtualDni)
         if (child) {
@@ -626,7 +775,7 @@ void updateClimateChildDevice(String deviceId, Map<String, Object> data) {
 }
 
 void updateSwitchChildDevice(String deviceId, Map<String, Object> data) {
-    def deviceInfo = state.deviceMap?.get(deviceId)
+    def deviceInfo = getDeviceInfo(deviceId)
     if (deviceInfo && deviceInfo.virtualDni) {
         def child = getChildDevice(deviceInfo.virtualDni)
         if (child) {
@@ -645,9 +794,9 @@ void cleanupRemovedDevices(Map<String, Object> data) {
     
     state.deviceMap?.findAll { id, _ -> !ids.contains(id) }?.each { id, info ->
         try { 
-            if (info.childAppId) deleteChildApp(info.childAppId)
-            if (info.virtualDni) deleteChildDevice(info.virtualDni)
-            state.deviceMap.remove(id) 
+            if (info?.childAppId) deleteChildApp(info.childAppId)
+            if (info?.virtualDni) deleteChildDevice(info.virtualDni)
+            removeDeviceInfo(id)
         }
         catch (e) { log.error "Error removing ${id}: ${e}" }
     }
@@ -657,13 +806,41 @@ void cleanupRemovedDevices(Map<String, Object> data) {
  * Called by child app to register its virtual device DNI
  */
 void updateVirtualDni(String deviceId, String virtualDni) {
-    def deviceInfo = state.deviceMap?.get(deviceId)
+    def deviceInfo = getDeviceInfo(deviceId)
     if (deviceInfo) {
         deviceInfo.virtualDni = virtualDni
         log.debug "Updated virtual DNI for ${deviceId}: ${virtualDni}"
     } else {
         log.warn "updateVirtualDni called for unknown deviceId: ${deviceId}"
     }
+}
+
+/**
+ * Get device info from deviceMap with safe access
+ * @param deviceId The device ID
+ * @return Map with childAppId and virtualDni, or null if not found
+ */
+Map getDeviceInfo(String deviceId) {
+    return state.deviceMap?.get(deviceId)
+}
+
+/**
+ * Set device info in deviceMap
+ * @param deviceId The device ID
+ * @param childAppId The child app ID
+ * @param virtualDni The virtual device DNI (optional)
+ */
+void setDeviceInfo(String deviceId, String childAppId, String virtualDni = null) {
+    state.deviceMap = state.deviceMap ?: [:]
+    state.deviceMap[deviceId] = [childAppId: childAppId, virtualDni: virtualDni]
+}
+
+/**
+ * Remove device info from deviceMap
+ * @param deviceId The device ID
+ */
+void removeDeviceInfo(String deviceId) {
+    state.deviceMap?.remove(deviceId)
 }
 
 def sendCommandToGateway(String deviceId, String command, Object params) {
@@ -727,7 +904,7 @@ Boolean executeGatewayCommandWithRetry(String deviceId, String command, Object p
         httpPost([
             uri: host, port: 80, path: "/deviceid/write",
             contentType: "application/json", body: encrypted,
-            headers: ["content-type":"application/json"], timeout: 10
+            headers: ["content-type":"application/json"], timeout: state.httpTimeout
         ], "commandResponseHandler")
         return true
     } catch (e) {
@@ -763,8 +940,34 @@ def commandResponseHandler(response) {
         return
     }
     
-    // Command sent successfully - status will be updated when next poll completes
-    setGatewayStatus("command_sent")
+    // Command sent successfully - try to decrypt response to confirm it was processed
+    try {
+        byte[] responseData = response.data
+        if (responseData instanceof String) {
+            responseData = responseData.decodeBase64()
+        }
+        String decryptedData = decryptPayload(responseData, state.euidToken)
+        def parsedData = new JsonSlurper().parseText(decryptedData)
+        
+        // Check if response indicates success
+        if (parsedData && parsedData instanceof Map) {
+            // Look for success indicators in response
+            def result = parsedData.result
+            if (result) {
+                log.debug "Command confirmed by gateway: ${result}"
+                setGatewayStatus("command_confirmed")
+            } else {
+                log.debug "Command sent successfully - awaiting next poll for state confirmation"
+                setGatewayStatus("command_sent")
+            }
+        } else {
+            log.debug "Command sent successfully - awaiting next poll for state confirmation"
+            setGatewayStatus("command_sent")
+        }
+    } catch (Exception e) {
+        log.debug "Could not parse command confirmation response (this is normal): ${e.message}"
+        setGatewayStatus("command_sent")
+    }
 }
 
 void retryConnection() {
