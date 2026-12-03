@@ -220,6 +220,17 @@ Recent changes to `SalusGatewayConnector.groovy` that also apply to local2gatewa
 - Hubitat httpGet exception handling for 404 responses
 - Page refresh after test results via `runIn(1, 'refreshPage')`
 
+**Auto-run Connectivity Tests:**
+- Tests auto-run during installation when both gateway IP and EUID are provided
+- IP test runs first, then EUID test (if IP passes)
+- Results displayed immediately below each test button
+- Connection status shown after all tests
+
+**IP Test Failure Messages:**
+- DNS failure: "Please check the gateway hostname/IP address in settings"
+- Connection refused: "Please verify the gateway IP address is correct and gateway is powered on"
+- Timeout: "Please check the gateway IP address and network connectivity"
+
 **EUID Test Debug Logging:**
 - Added detailed logging of response data (raw bytes, base64, decrypted) to diagnose JSON parsing failures
 - Logs response data type, raw bytes (hex dump), base64 preview, decrypted preview
@@ -228,6 +239,7 @@ Recent changes to `SalusGatewayConnector.groovy` that also apply to local2gatewa
 1. The script runs the class loading logic twice (appears to be a Groovy script execution quirk) - needs investigation
 2. Could optimize to avoid double class loading
 3. EUID test with valid EUID still failing - need to analyze debug logs for decryption/parsing issue
+4. Auto-run connectivity tests during installation - UI flow needs verification
 
 ---
 
