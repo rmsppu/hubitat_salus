@@ -9,9 +9,9 @@
  *  - CoCoHue - Hue Bridge Integration
  */
 
-/* Id: 0aaa1f0 */
-/* Date: 2026-12-03 12:32:22 */
-/* Commit: 275 */
+/* Id: 754b3eb */
+/* Date: 2026-12-03 13:08:39 */
+/* Commit: 276 */
 
 #include Salus_for_Hubitat.SalusCommon
 
@@ -775,10 +775,15 @@ void euidTestResponseHandler(response) {
         try {
             // Try to decrypt and parse response
             byte[] responseData = response.data
+            log.debug "Response data type: ${responseData?.class?.name}, length: ${responseData?.length}"
             if (responseData instanceof String) {
+                log.debug "Response data (first 100 chars): ${responseData.substring(0, Math.min(100, responseData.length()))}"
                 responseData = responseData.decodeBase64()
+            } else if (responseData instanceof byte[]) {
+                log.debug "Response data (first 100 bytes): ${responseData[0..Math.min(99, responseData.length-1)].collect { String.format('%02x', it) }.join(' ')}"
             }
             String decryptedData = decryptPayload(responseData, state.euidToken)
+            log.debug "Decrypted data (first 200 chars): ${decryptedData.substring(0, Math.min(200, decryptedData.length()))}"
             def parsedData = new JsonSlurper().parseText(decryptedData)
             if (parsedData && parsedData instanceof Map) {
                 result = [success: true, message: "EUID test successful - encrypted communication working", failureLayer: "none"]
@@ -789,6 +794,8 @@ void euidTestResponseHandler(response) {
             // Decryption failure - likely incorrect EUID or encryption mismatch
             def layer = "layer7_crypto"
             def detail = "EUID test failed - decryption/parsing error: ${e.message}"
+            log.error "Decryption error: ${e.message}"
+            e.printStackTrace()
             result = [success: false, message: detail, failureLayer: layer]
         }
     } else if (response.status >= 400 && response.status < 500) {
