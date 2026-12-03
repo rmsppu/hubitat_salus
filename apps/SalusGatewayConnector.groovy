@@ -9,9 +9,9 @@
  *  - CoCoHue - Hue Bridge Integration
  */
 
-/* Id: dc8809f */
-/* Date: 2026-12-03 13:56:53 */
-/* Commit: 280 */
+/* Id: 898179f */
+/* Date: 2026-12-03 13:58:16 */
+/* Commit: 281 */
 
 #include Salus_for_Hubitat.SalusCommon
 
@@ -771,6 +771,12 @@ void testEuidCommunication(String gatewayIP, String euidToken) {
  */
 void euidTestResponseHandler(response) {
     Map result
+    log.debug "EUID test response status: ${response.status}, data type: ${response.data?.class?.name}, data length: ${response.data?.length}"
+    if (response.data instanceof String) {
+        log.debug "Response data (String, first 200 chars): ${response.data.substring(0, Math.min(200, response.data.length()))}"
+    } else if (response.data instanceof byte[]) {
+        log.debug "Response data (byte[], first 100 bytes hex): ${response.data[0..Math.min(99, response.data.length-1)].collect { String.format('%02x', it) }.join(' ')}"
+    }
     if (response.status < 0) {
         // Network/TCP layer failure
         def layer = "layer4_tcp"
@@ -800,6 +806,7 @@ void euidTestResponseHandler(response) {
             def layer = "layer7_crypto"
             def detail = "EUID test failed - decryption/parsing error: ${e.message}"
             log.error "Decryption error: ${e.message}"
+            log.error "Decrypted data that failed to parse: ${decryptedData?.substring(0, Math.min(500, decryptedData?.length() ?: 0))}"
             e.printStackTrace()
             result = [success: false, message: detail, failureLayer: layer]
         }
