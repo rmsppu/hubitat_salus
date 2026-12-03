@@ -9,9 +9,9 @@
  *  - CoCoHue - Hue Bridge Integration
  */
 
-/* Id: c87bc3b */
-/* Date: 2026-12-03 12:24:58 */
-/* Commit: 274 */
+/* Id: 0aaa1f0 */
+/* Date: 2026-12-03 12:32:22 */
+/* Commit: 275 */
 
 #include Salus_for_Hubitat.SalusCommon
 
@@ -676,11 +676,11 @@ void testIpConnectivity(String gatewayIP) {
         } else if (errorMsg.contains("timeout") || errorMsg.contains("timed out")) {
             layer = "layer4_tcp"
             detail = "TCP connection to port 80 timed out (5s)"
-        } else if (errorMsg.contains("http") && (errorMsg.contains("404") || errorMsg.contains("not found"))) {
+        } else if (errorMsg.contains("404") || errorMsg.contains("not found")) {
             // 404 is actually success - gateway is reachable
             layer = "layer7_http"
             detail = "HTTP 404 - gateway reachable"
-        } else if (errorMsg.contains("http") && (errorMsg.contains("500") || errorMsg.contains("502") || errorMsg.contains("503") || errorMsg.contains("504"))) {
+        } else if (errorMsg.contains("500") || errorMsg.contains("502") || errorMsg.contains("503") || errorMsg.contains("504")) {
             layer = "layer7_http"
             detail = "HTTP server error: ${e.message}"
         }
