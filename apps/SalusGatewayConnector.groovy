@@ -9,9 +9,9 @@
  *  - CoCoHue - Hue Bridge Integration
  */
 
-/* Id: df5a604 */
-/* Date: 2026-12-03 01:49:10 */
-/* Commit: 267 */
+/* Id: 8952b20 */
+/* Date: 2026-12-03 01:56:49 */
+/* Commit: 268 */
 
 #include Salus_for_Hubitat.SalusCommon
 
@@ -333,11 +333,8 @@ def fetchGatewayData() {
         
         // Async HTTP call - response is handled in handleGatewayResponse callback
         // Return null to indicate data is being fetched asynchronously
-        httpPost([
-            uri: state.gatewayIP, port: 80, path: "/deviceid/read",
-            contentType: "application/json", body: encrypted,
-            headers: ["content-type":"application/json"], timeout: state.httpTimeout
-        ], "handleGatewayResponse")
+        def url = "http://${state.gatewayIP}:80/deviceid/read"
+        httpPost(url, encrypted, "handleGatewayResponse")
         
         return null  // Data is fetched asynchronously, actual processing in handleGatewayResponse
     } catch (e) {
@@ -645,10 +642,8 @@ void pollGatewayStatus() {
  */
 void testIpConnectivity(String gatewayIP) {
     // Initiate async HTTP GET to gateway root
-    httpGet([
-        uri: gatewayIP, port: 80, path: "/",
-        timeout: 5
-    ], "ipConnectivityResponseHandler")
+    def url = "http://${gatewayIP}:80/"
+    httpGet(url, "ipConnectivityResponseHandler")
 }
 
 /**
@@ -690,11 +685,8 @@ void testEuidCommunication(String gatewayIP, String euidToken) {
     byte[] encrypted = encryptPayload(requestBody, euidToken)
     
     // Use async HTTP POST with callback
-    httpPost([
-        uri: gatewayIP, port: 80, path: "/deviceid/read",
-        contentType: "application/json", body: encrypted,
-        headers: ["content-type":"application/json"], timeout: state.httpTimeout
-    ], "euidTestResponseHandler")
+    def url = "http://${gatewayIP}:80/deviceid/read"
+    httpPost(url, encrypted, "euidTestResponseHandler")
 }
 
 /**
@@ -995,11 +987,8 @@ Boolean executeGatewayCommandWithRetry(String deviceId, String command, Object p
     
     try {
         byte[] encrypted = encryptPayload(requestBody, euid)
-        httpPost([
-            uri: host, port: 80, path: "/deviceid/write",
-            contentType: "application/json", body: encrypted,
-            headers: ["content-type":"application/json"], timeout: state.httpTimeout
-        ], "commandResponseHandler")
+        def url = "http://${host}:80/deviceid/write"
+        httpPost(url, encrypted, "commandResponseHandler")
         return true
     } catch (e) {
         log.error "Command failed (attempt ${retryCount + 1}): ${e}"
