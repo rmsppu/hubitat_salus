@@ -9,9 +9,9 @@
  *  - CoCoHue - Hue Bridge Integration
  */
 
-/* Id: f0570cc */
-/* Date: 2026-09-28 23:44:25 */
-/* Commit: 264 */
+/* Id: 79af14a */
+/* Date: 2026-12-02 19:47:26 */
+/* Commit: 265 */
 
 #include Salus_for_Hubitat.SalusCommon
 
@@ -355,12 +355,6 @@ void handleGatewayResponse(response) {
         // Log the response structure for debugging (first time or on error)
         if (isDebugEnabled()) {
             log.debug "Gateway response structure: ${parsedData?.keySet()?.join(', ') ?: 'empty'}"
-            if (parsedData?.climate) {
-                log.debug "Climate devices: ${parsedData.climate.keySet()?.join(', ') ?: 'none'}"
-            }
-            if (parsedData?.switch) {
-                log.debug "Switch devices: ${parsedData.switch.keySet()?.join(', ') ?: 'none'}"
-            }
         }
         
         // Validate response structure
@@ -369,15 +363,90 @@ void handleGatewayResponse(response) {
         }
         
         // Convert parsed data to the format expected by processGatewayData
-        // Handle cases where climate/switch might be lists or other structures
+        // Handle the actual gateway response format: { "id": [ {device1}, {device2}, ... ], "status": "success" }
         Map<String, Object> climateData = [:]
         Map<String, Object> switchData = [:]
         
-        if (parsedData.climate) {
+        // Parse devices from the 'id' array (actual gateway response format)
+        if (parsedData.id && parsedData.id instanceof List) {
+            log.debug "Found ${parsedData.id.size()} device objects in gateway response"
+            parsedData.id.each { deviceObj ->
+                if (!(deviceObj instanceof Map)) return
+                
+                def data = deviceObj.data
+                def deviceL = deviceObj.DeviceL
+                def zdo = deviceObj.sZDO
+                def it600th = deviceObj.sIT600TH
+                def it600wc = deviceObj.sIT600WC
+                def sEndpt = deviceObj.sEndpt
+                
+                if (!data || !data.UniID) return
+                
+                def uniID = data.UniID.toLowerCase()
+                def deviceType = data.DeviceType as Integer
+                def deviceSubType = data.DeviceSubType as Integer
+                
+                // Get device name from ZDO
+                def deviceName = "Unknown"
+                if (zdo && zdo.DeviceName) {
+                    try {
+                        def nameJson = new JsonSlurper().parseText(zdo.DeviceName)
+                        deviceName = nameJson.deviceName ?: "Unknown"
+                    } catch (e) {
+                        deviceName = zdo.DeviceName
+                    }
+                }
+                
+                // Get model from DeviceL
+                def model = deviceL?.ModelIdentifier_i ?: "Unknown"
+                
+                // Determine device type and extract relevant data
+                if (deviceType == 100 && deviceSubType == 12) {
+                    // AWRT10RF Thermostat (DeviceSubType 12)
+                    def thermostatData = [
+                        id: uniID,
+                        name: deviceName,
+                        model: model,
+                        type: "thermostat",
+                        currentTemperature: it600th?.LocalTemperature_x100 ? (it600th.LocalTemperature_x100 / 100.0) : null,
+                        targetTemperature: it600th?.HeatingSetpoint_x100 ? (it600th.HeatingSetpoint_x100 / 100.0) : null,
+                        presetMode: it600th?.HoldType != null ? [
+                            0: "follow_schedule",
+                            1: "permanent_hold", 
+                            2: "temporary_hold",
+                            3: "standby",
+                            4: "away"
+                        ].get(it600th.HoldType, "follow_schedule") : "follow_schedule",
+                        hvacMode: it600th?.SystemMode != null ? [
+                            0: "off",
+                            4: "heat"
+                        ].get(it600th.SystemMode, "off") : "off",
+                        hvacAction: it600th?.HeatingControl != null ? [
+                            0: "off",
+                            1: "heating"
+                        ].get(it600th.HeatingControl, "off") : "off",
+                        isLocked: it600th?.LockKey != null ? (it600th.LockKey == 1) : false
+                    ]
+                    climateData[uniID] = thermostatData
+                } else if (deviceType == 100 && deviceSubType == 128) {
+                    // IT600PumpWC - Wireless Pump Relay Control (switch)
+                    def switchDeviceData = [
+                        id: uniID,
+                        name: deviceName,
+                        model: model,
+                        type: "switch",
+                        state: "unknown"  // Pump relay state not directly in response
+                    ]
+                    switchData[uniID] = switchDeviceData
+                }
+                // Skip coordinator (DeviceType 200) and gateway (DeviceType 300)
+            }
+        }
+        // Also support legacy format with climate/switch maps for backwards compatibility
+        else if (parsedData.climate) {
             if (parsedData.climate instanceof Map) {
                 climateData = parsedData.climate
             } else if (parsedData.climate instanceof List) {
-                // Handle list format if gateway returns array
                 parsedData.climate.eachWithIndex { item, idx ->
                     if (item instanceof Map && item.id) {
                         climateData[item.id] = item
@@ -392,7 +461,6 @@ void handleGatewayResponse(response) {
             if (parsedData.switch instanceof Map) {
                 switchData = parsedData.switch
             } else if (parsedData.switch instanceof List) {
-                // Handle list format if gateway returns array
                 parsedData.switch.eachWithIndex { item, idx ->
                     if (item instanceof Map && item.id) {
                         switchData[item.id] = item

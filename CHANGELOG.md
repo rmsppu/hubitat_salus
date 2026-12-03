@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Created `local2gateway` executable** - Standalone CLI tool for testing Salus gateway communication from Linux (Groovy) without Hubitat
+  - Implements Hubitat API shim (`HubitatShimLib.groovy`) with synchronous HTTP, logging, state, settings, scheduling no-ops
+  - Implements gateway communication logic (`GatewayCommunicatorLib.groovy`) using SalusCommon encryption by reference
+  - Supports commands: `test-ip`, `test-euid`, `list`, `info`, `settemp`, `off`, `on`, `preset`, `lock`
+  - Uses `SalusCommon.groovy` unmodified via `evaluate()` - meets requirement to not modify library code
+  - Validated end-to-end with real Salus gateway (IP connectivity, EUID auth, device discovery, commands)
+- **Updated gateway response parsing in `SalusGatewayConnector.groovy`** - Fixed `handleGatewayResponse()` to parse actual gateway response format (`id` array with DeviceType/DeviceSubType) instead of expected `climate`/`switch` maps
+- **Enhanced device discovery** - Correctly identifies AWRT10RF thermostats (DeviceSubType 12) and IT600PumpWC pump relays (DeviceSubType 128) from gateway response
+
 ### Fixed
 - Converted `SalusCommon.groovy` from a `class` definition to proper Hubitat `library()` format that is compatible with Hubitat's architecture
 - Added AES-256-CBC encryption and decryption functions to `SalusCommon.groovy` library
@@ -47,12 +57,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Improved input validation on parent app settings** - Now blocks invalid settings from being applied (returns false from validateSettings, prevents initialize)
 - **Software retry connection logic with exponential backoff** - Tracks failed connection attempts to Salus Gateway, exponential backoff (30s, 60s, 120s, 240s, 480s), pauses after 5 failures, manual reset option
 - **Renamed internal "circuit breaker" terminology** to user-friendly terms: "retry connection to Salus Gateway", "failed connection to gateway", "polling gateway", "connection reset"
-
-### Added
-- Event-based parent-child communication architecture
-- Input validation for gateway configuration settings (blocks invalid settings)
-- Hubitat Package Manager (HPM) compatibility via `packageManifest.json`
-- Comprehensive build/test documentation in drivers
 - **Enhanced debug logging for gateway communication** - Debug logging for connection, polling, commands, encryption/decryption, device state updates
 - **Auto-disabling debug logging** - Debug logging auto-disables after 30 minutes unless user enables persistent mode
 - **Persistent debug logging option** - User can enable persistent debug logging with warning about log volume and Hubitat performance impact
