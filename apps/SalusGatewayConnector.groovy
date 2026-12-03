@@ -9,9 +9,9 @@
  *  - CoCoHue - Hue Bridge Integration
  */
 
-/* Id: ccdb44d */
-/* Date: 2026-12-03 18:41:56 */
-/* Commit: 302 */
+/* Id: 4085ced */
+/* Date: 2026-12-03 18:47:23 */
+/* Commit: 304 */
 
 #include Salus_for_Hubitat.SalusCommon
 
@@ -414,7 +414,8 @@ def fetchGatewayData() {
             contentType: "application/json",
             body: encrypted,
             headers: ["content-type":"application/json"],
-            timeout: state.httpTimeout
+            timeout: state.httpTimeout,
+            textParser: false
         ]
         httpPost(params) { response ->
             handleGatewayResponse(response)
@@ -844,7 +845,8 @@ void testEuidCommunication(String gatewayIP, String euidToken) {
         contentType: "application/json",
         body: encrypted,
         headers: ["content-type":"application/json"],
-        timeout: state.httpTimeout
+        timeout: state.httpTimeout,
+        textParser: false
     ]
     log.debug "httpPost params: ${params}"
     try {
