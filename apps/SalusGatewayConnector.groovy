@@ -9,9 +9,9 @@
  *  - CoCoHue - Hue Bridge Integration
  */
 
-/* Id: da1cc8e */
-/* Date: 2026-12-03 16:20:15 */
-/* Commit: 297 */
+/* Id: 7e8c768 */
+/* Date: 2026-12-03 16:24:18 */
+/* Commit: 298 */
 
 #include Salus_for_Hubitat.SalusCommon
 
@@ -145,16 +145,26 @@ String validateEuid(String value) {
     if (!value) {
         return "EUID is required"
     }
-    // Check length
-    if (value.length() != 16) {
-        return "EUID must be exactly 16 characters (got ${value.length()})"
+    def len = value.length()
+    if (len != 16) {
+        return "EUID must be exactly 16 characters (got ${len})"
     }
-    // Check valid hex characters
     if (!value.matches(/^[0-9A-Fa-f]{16}$/)) {
         return "EUID must contain only hex characters (0-9, A-F)"
     }
     // Check not all same character
-    if (value.toSet().size() == 1) {
+    def firstChar = value.charAt(0)
+    boolean allSame = true
+    int idx = 1
+    while (idx < value.size()) {
+        def c = value.charAt(idx)
+        if (c != firstChar) {
+            allSame = false
+            break
+        }
+        idx++
+    }
+    if (allSame) {
         return "EUID cannot be all the same character"
     }
     return null  // Valid
@@ -358,9 +368,13 @@ Boolean isConfigured() {
            section("Connection Status") {
                paragraph "Status: ${state.gatewayStatus ?: 'unknown'}"
                paragraph "Devices: ${state.deviceMap?.size() ?: 0}"
-               if (state.failedConnectionAttempts && state.failedConnectionAttempts > 0) {
-                   paragraph "Failed connection attempts: ${state.failedConnectionAttempts}"
-               }
+                def attempts = state.failedConnectionAttempts
+                if (attempts) {
+                    def isPositive = attempts.isPositive()
+                    if (isPositive) {
+                        paragraph "Failed connection attempts: ${state.failedConnectionAttempts}"
+                    }
+                }
                if (state.gatewayStatus == "gateway_unreachable") {
                    paragraph "Unable to reach Salus Gateway - automatic polling paused"
                    input "resetConnection", "bool", title: "Reset Connection & Resume Polling", 
