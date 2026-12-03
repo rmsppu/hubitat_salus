@@ -9,9 +9,9 @@
  *  - CoCoHue - Hue Bridge Integration
  */
 
-/* Id: 2516af8 */
-/* Date: 2026-12-03 02:13:57 */
-/* Commit: 271 */
+/* Id: 94747dd */
+/* Date: 2026-12-03 02:18:55 */
+/* Commit: 272 */
 
 #include Salus_for_Hubitat.SalusCommon
 
@@ -666,8 +666,10 @@ void ipConnectivityResponseHandler(response) {
     Map result
     if (response.status < 0) {
         result = [success: false, message: "Network error: ${response.errorMessage ?: 'Unknown network error'}"]
-    } else if (response.status == 200) {
-        result = [success: true, message: "Gateway reachable at ${state.gatewayIP} (HTTP GET successful)"]
+    } else if (response.status >= 200 && response.status < 500) {
+        // Any HTTP response (2xx, 3xx, 4xx) means gateway is reachable at network level
+        // 404 is expected since gateway root endpoint doesn't exist
+        result = [success: true, message: "Gateway reachable at ${state.gatewayIP} (HTTP ${response.status})"]
     } else {
         result = [success: false, message: "Gateway returned HTTP ${response.status}"]
     }
