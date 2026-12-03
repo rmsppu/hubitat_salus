@@ -7,13 +7,11 @@
  *  This child app is created and managed by the SalusGatewayConnector parent app.
  */
 
-/* Id: 62462c9 */
-/* Date: 2026-09-28 19:34:12 */
-/* Commit: 249 */
+/* Id: f0570cc */
+/* Date: 2026-09-28 23:44:25 */
+/* Commit: 264 */
 
 #include Salus_for_Hubitat.SalusCommon
-
-import groovy.transform.Field
 
 definition (
     name: "Salus Switch Controller",
@@ -82,6 +80,12 @@ def pageMain() {
             paragraph "Device Name: ${getDeviceName() ?: 'not set'}"
             paragraph "Device Model: ${getDeviceModel() ?: 'not set'}"
             paragraph "Parent App: ${getParentAppId() ?: 'not set'}"
+            // Hidden settings set by parent app
+            input "deviceId", "hidden"
+            input "deviceName", "hidden"
+            input "deviceModel", "hidden"
+            input "parentAppId", "hidden"
+            input "temperatureUnit", "hidden"
         }
         section("Status") {
             paragraph "Gateway Status: ${state.gatewayStatus ?: 'unknown'}"
@@ -120,11 +124,10 @@ String getParentAppId() {
 }
 
 /**
- * Get the parent application wrapper
+ * Get temperature unit from settings
  */
-def getParentApp() {
-    // In Hubitat child apps, the parent app reference is accessed via the 'parent' property
-    return parent
+String getTemperatureUnit() {
+    return settings?.temperatureUnit ?: "C"
 }
 
 /**
@@ -199,9 +202,8 @@ void createVirtualSwitchDevice(String label, String dni) {
  * Notify parent app of our virtual device DNI
  */
 void notifyParentOfVirtualDni() {
-    def parentApp = getParentApp()
-    if (parentApp && state.virtualDeviceDni) {
-        parentApp.updateVirtualDni(getDeviceId(), state.virtualDeviceDni)
+    if (parent && state.virtualDeviceDni) {
+        parent.updateVirtualDni(getDeviceId(), state.virtualDeviceDni)
     }
 }
 
@@ -319,9 +321,8 @@ void subscribeToEvents() {
     log.debug "Subscribing to events"
     
     // Subscribe to parent app events
-    def parentApp = getParentApp()
-    if (parentApp) {
-        subscribe(parentApp, "gatewayUpdate", "handleGatewayUpdate")
+    if (parent) {
+        subscribe(parent, "gatewayUpdate", "handleGatewayUpdate")
     }
 }
 

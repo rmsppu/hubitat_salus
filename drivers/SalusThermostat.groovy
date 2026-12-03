@@ -27,6 +27,10 @@
  *  - Test: Change thermostat mode via Hubitat dashboard, verify state updates
  */
 
+/* Id: f0570cc */
+/* Date: 2026-09-28 23:44:25 */
+/* Commit: 264 */
+
 #include Salus_for_Hubitat.SalusCommon
 
 metadata {
@@ -79,22 +83,22 @@ metadata {
 }
 
 def installed() {
-    log.debug "Installed Salus Thermostat device"
+    if (settings?.logEnable) log.debug "Installed Salus Thermostat device"
     initialize()
 }
 
 def updated() {
-    log.debug "Updated Salus Thermostat device"
+    if (settings?.logEnable) log.debug "Updated Salus Thermostat device"
     initialize()
 }
 
 def deleted() {
-    log.debug "Deleted Salus Thermostat device"
+    if (settings?.logEnable) log.debug "Deleted Salus Thermostat device"
     cleanup()
 }
 
 def initialize() {
-    log.debug "Initializing Salus Thermostat device"
+    if (settings?.logEnable) log.debug "Initializing Salus Thermostat device"
     
     // Initialize state if needed
     if (!state.initialized) {
@@ -114,7 +118,7 @@ def initialize() {
 }
 
 def cleanup() {
-    log.debug "Cleaning up Salus Thermostat device"
+    if (settings?.logEnable) log.debug "Cleaning up Salus Thermostat device"
     // Any cleanup needed
 }
 
@@ -122,7 +126,7 @@ def cleanup() {
  * Set the heating setpoint (also used as general temperature setpoint)
  */
 def setTemperature(Number value) {
-    log.debug "setTemperature received: ${value}"
+    if (settings?.logEnable) log.debug "setTemperature received: ${value}"
     state.heatingSetpoint = value
     setAttribute("heatingSetpoint", toPrimitiveDouble(value))
     setAttribute("thermostatSetpoint", toPrimitiveDouble(value))  // Alias for compatibility
@@ -135,7 +139,7 @@ def setTemperature(Number value) {
  * Set the heating setpoint
  */
 def setHeatingSetpoint(Number value) {
-    log.debug "setHeatingSetpoint received: ${value}"
+    if (settings?.logEnable) log.debug "setHeatingSetpoint received: ${value}"
     state.heatingSetpoint = value
     setAttribute("heatingSetpoint", toPrimitiveDouble(value))
     setAttribute("thermostatSetpoint", toPrimitiveDouble(value))  // Alias for compatibility
@@ -160,7 +164,7 @@ def setCoolingSetpoint(Number value) {
  * Set thermostat mode
  */
 def setThermostatMode(String mode) {
-    log.debug "setThermostatMode received: ${mode}"
+    if (settings?.logEnable) log.debug "setThermostatMode received: ${mode}"
     if (THERMOSTAT_MODES.contains(mode)) {
         state.thermostatMode = mode
         setAttribute("thermostatMode", mode)
@@ -179,7 +183,7 @@ def setThermostatMode(String mode) {
  * Set thermostat fan mode (fixed for radiator systems, but accepted for compatibility)
  */
 def setThermostatFanMode(String mode) {
-    log.debug "setThermostatFanMode received: ${mode}"
+    if (settings?.logEnable) log.debug "setThermostatFanMode received: ${mode}"
     if (THERMOSTAT_FAN_MODES.contains(mode)) {
         state.thermostatFanMode = mode
         setAttribute("thermostatFanMode", mode)
@@ -195,7 +199,7 @@ def setThermostatFanMode(String mode) {
  * Set preset mode
  */
 def setPresetMode(String preset) {
-    log.debug "setPresetMode received: ${preset}"
+    if (settings?.logEnable) log.debug "setPresetMode received: ${preset}"
     if (THERMOSTAT_PRESETS.contains(preset)) {
         state.presetMode = preset
         setAttribute("presetMode", preset)
@@ -211,7 +215,7 @@ def setPresetMode(String preset) {
  * Set thermostat lock
  */
 def setThermostatLock(Boolean locked) {
-    log.debug "setThermostatLock received: ${locked}"
+    if (settings?.logEnable) log.debug "setThermostatLock received: ${locked}"
     state.isLocked = locked
     setAttribute("isLocked", locked)
     createEvent(name: "thermostatLock", value: locked, 
@@ -223,7 +227,7 @@ def setThermostatLock(Boolean locked) {
  * Refresh the device state (get latest from gateway via parent app)
  */
 def refresh() {
-    log.debug "Refreshing Salus Thermostat device"
+    if (settings?.logEnable) log.debug "Refreshing Salus Thermostat device"
     // In a real implementation, we would request updated state from the parent app
     // which would get it from the gateway
     // For now, we'll just log the refresh
@@ -243,7 +247,7 @@ static double toPrimitiveDouble(Number n) {
  * Set thermostat attributes based on current state
  */
 void setThermostatAttributes() {
-    log.debug "Setting thermostat attributes"
+    if (settings?.logEnable) log.debug "Setting thermostat attributes"
     
     setAttribute("temperature", toPrimitiveDouble(state.temperature))
     setAttribute("heatingSetpoint", toPrimitiveDouble(state.heatingSetpoint))
@@ -281,7 +285,7 @@ void setThermostatAttributes() {
  * Update device state from external source (e.g., parent app)
  */
 void updateState(Map<String, Object> newState) {
-    log.debug "Updating thermostat state: ${newState}"
+    if (settings?.logEnable) log.debug "Updating thermostat state: ${newState}"
     
     boolean stateChanged = false
     
@@ -365,6 +369,6 @@ void updateState(Map<String, Object> newState) {
  * Handle attribute changes (if needed)
  */
 def attributeChanged(String attributeName, Object value) {
-    log.debug "Attribute changed: ${attributeName} = ${value}"
+    if (settings?.logEnable) log.debug "Attribute changed: ${attributeName} = ${value}"
     // Handle any attribute change logic if needed
 }

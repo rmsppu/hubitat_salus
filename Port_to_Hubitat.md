@@ -1,6 +1,6 @@
-/* Id: 5fb31d0 */
-/* Date: 2026-09-28 23:21:29 */
-/* Commit: 261 */
+/* Id: f0570cc */
+/* Date: 2026-09-28 23:44:25 */
+/* Commit: 264 */
 
 # Overview the hubitat_salus project
 
@@ -20,6 +20,9 @@ The port to Hubitat must support only the following:
 	Salus Wireless Thermostat model AWRT10RF or AS20WRF
 
 References to other Salus devices from the original software should be carried over to the new project in the form of comments, stub (non-functional) devices, etc. in order to allow future development to extend to support other devices.
+
+### Hubitat Version Limitation
+The resulting code assumes Hubitat version 2.5.2 or greater (untested on older versions, and there may be HE differences, such as  decryptPayload() expecting String or byte[].
 
 ## Repository
 
@@ -86,11 +89,11 @@ Be self-documenting. Source code must include comments for build an test steps.
 ## Embedded keywords for Github expansion
 Each file MUST include the following comments verbatim near the top of the file:
 
-	/* Id: 5fb31d0 */
-	/* Date: 2026-09-28 23:21:29 */
-	/* Commit: 261 */
+	/* Id: f0570cc */
+	/* Date: 2026-09-28 23:44:25 */
+	/* Commit: 264 */
 
-If missing, those must be added. The keywords (5fb31d0, etc) must not be expanded or replaced or changed in any way
+If missing, those must be added. The keywords (f0570cc, etc) must not be expanded or replaced or changed in any way
 
 ## Revision Control Commit Messages
 All github commit messages MUST start with the name of the IDE, AI model, and agent, with version numbers. For example:
