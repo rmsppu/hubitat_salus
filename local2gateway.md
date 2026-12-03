@@ -208,9 +208,26 @@ $ groovy local2gateway --gw salus-gateway --euid 001E5E09021F3160 --device "Wire
 ✅ Command 'On' sent to Wireless Pump Relay Control 2 (001e5e090231ccf9)
 ```
 
+### Hubitat App Updates (also applicable to local2gateway logic)
+Recent changes to `SalusGatewayConnector.groovy` that also apply to local2gateway's logic:
+
+**Enhanced Failure Layer Detection:**
+- IP Connectivity: `layer3_dns` (DNS), `layer4_tcp` (TCP refused/timeout), `layer7_http` (HTTP 404=success)
+- EUID Test: `layer4_tcp` (network), `layer7_http` (HTTP errors), `layer7_crypto` (decryption failure), `layer7_protocol` (invalid format)
+
+**UI Enhancements:**
+- Test results now show failure layer: `[layer4_tcp]`, `[layer7_crypto]`, etc.
+- Hubitat httpGet exception handling for 404 responses
+- Page refresh after test results via `runIn(1, 'refreshPage')`
+
+**EUID Test Debug Logging:**
+- Added detailed logging of response data (raw bytes, base64, decrypted) to diagnose JSON parsing failures
+- Logs response data type, raw bytes (hex dump), base64 preview, decrypted preview
+
 ### Known Issues / Pending
 1. The script runs the class loading logic twice (appears to be a Groovy script execution quirk) - needs investigation
 2. Could optimize to avoid double class loading
+3. EUID test with valid EUID still failing - need to analyze debug logs for decryption/parsing issue
 
 ---
 
