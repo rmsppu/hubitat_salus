@@ -9,9 +9,9 @@
  *  - CoCoHue - Hue Bridge Integration
  */
 
-/* Id: f04ea8f */
-/* Date: 2026-12-03 14:29:12 */
-/* Commit: 291 */
+/* Id: e5cd17a */
+/* Date: 2026-12-03 14:44:46 */
+/* Commit: 292 */
 
 #include Salus_for_Hubitat.SalusCommon
 
@@ -871,8 +871,19 @@ void euidTestResponseHandler(response) {
             }
             log.debug "About to decrypt with EUID: ${state.euidToken}, data length: ${responseData.length}"
             log.debug "Response data first 32 bytes (hex): ${responseData[0..Math.min(31, responseData.length-1)].collect { String.format('%02x', it) }.join(' ')}"
+            // Generate key for manual decryption test
+            def md = MessageDigest.getInstance("MD5")
+            def keyMaterial = md.digest("Salus-${state.euidToken.toLowerCase()}".getBytes())
+            def key = new byte[32]
+            for (int i = 0; i < 16; i++) {
+                key[i] = keyMaterial[i]
+            }
+            log.debug "Generated key first 16 bytes (hex): ${key[0..15].collect { String.format('%02x', it) }.join(' ')}"
             String decryptedData = decryptPayload(responseData, state.euidToken)
             log.debug "Decrypted data length: ${decryptedData?.length()}, first 200 chars: ${decryptedData?.substring(0, Math.min(200, decryptedData.length()))}"
+            if (decryptedData) {
+                log.debug "Decrypted data as hex bytes: ${decryptedData.getBytes('UTF-8')[0..Math.min(63, decryptedData.getBytes('UTF-8').length-1)].collect { String.format('%02x', it) }.join(' ')}"
+            }
             def parsedData = new JsonSlurper().parseText(decryptedData)
             if (parsedData && parsedData instanceof Map) {
                 result = [success: true, message: "EUID test successful - encrypted communication working", failureLayer: "none"]
