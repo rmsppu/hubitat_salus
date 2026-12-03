@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Enhanced device discovery** - Correctly identifies AWRT10RF thermostats (DeviceSubType 12) and IT600PumpWC pump relays (DeviceSubType 128) from gateway response
 
 ### Fixed
+- **Fixed missing closing brace in `testEuidCommunication()` method** in `SalusGatewayConnector.groovy` - Method was missing closing `}` causing "Method definition not expected here" Hubitat compilation error at `euidTestResponseHandler()`
 - Converted `SalusCommon.groovy` from a `class` definition to proper Hubitat `library()` format that is compatible with Hubitat's architecture
 - Added AES-256-CBC encryption and decryption functions to `SalusCommon.groovy` library
 - Updated `handleGatewayResponse` in `SalusGatewayConnector.groovy` to properly decrypt gateway responses using the library methods
