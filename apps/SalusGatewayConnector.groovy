@@ -9,9 +9,9 @@
  *  - CoCoHue - Hue Bridge Integration
  */
 
-/* Id: 898179f */
-/* Date: 2026-12-03 13:58:16 */
-/* Commit: 281 */
+/* Id: 3ec1d61 */
+/* Date: 2026-12-03 14:04:34 */
+/* Commit: 282 */
 
 #include Salus_for_Hubitat.SalusCommon
 
@@ -63,7 +63,14 @@ void updated() {
         unschedule("disableDebugLogging")
     }
     
-    // Require both tests to pass before allowing initialization
+    // Auto-run connectivity tests in sequence during installation/update
+    // Only run if we have gateway IP and EUID
+    if (settings.gatewayIP && settings.euidToken) {
+        runAutoConnectivityTests()
+        return  // Don't initialize yet - async callbacks will handle it
+    }
+    
+    // If we already have test results from previous run, check them
     if (!state.testConnectionResult?.success) {
         log.error "Cannot initialize: IP connectivity test has not passed"
         return
@@ -78,6 +85,21 @@ void updated() {
         return
     }
     initialize()
+}
+
+/**
+ * Auto-run connectivity tests in sequence during installation/update
+ * Runs: 1) IP connectivity test, 2) EUID test (only if IP test passes)
+ * Results stored in state for UI display and initialization check
+ */
+void runAutoConnectivityTests() {
+    log.info "Running auto connectivity tests..."
+    // Clear previous results
+    state.testConnectionResult = null
+    state.euidTestResult = null
+    // Run IP connectivity test first
+    testIpConnectivity(settings.gatewayIP)
+    // EUID test will be triggered from ipConnectivityResponseHandler if IP test passes
 }
 
 /**
@@ -721,7 +743,7 @@ void ipConnectivityResponseHandler(response) {
     } else if (response.status >= 200 && response.status < 500) {
         // Any HTTP response (2xx, 3xx, 4xx) means gateway is reachable at network level
         // 404 is expected since gateway root endpoint doesn't exist
-        result = [success: true, message: "Gateway reachable at ${state.gatewayIP} (HTTP ${response.status})", failureLayer: "none"]
+        result = [success: true, message: "Gateway reachable", failureLayer: "none"]
     } else {
         result = [success: false, message: "Gateway returned HTTP ${response.status}", failureLayer: "layer7_http"]
     }
@@ -729,6 +751,12 @@ void ipConnectivityResponseHandler(response) {
     state.testConnectionResult = result
     // Schedule a page refresh to show results
     runIn(1, "refreshPage")
+    
+    // If IP test passed and we have EUID, auto-run EUID test
+    if (result.success && settings.euidToken) {
+        log.info "IP test passed, auto-running EUID test..."
+        testEuidCommunication(settings.gatewayIP, settings.euidToken)
+    }
 }
 
 /**
