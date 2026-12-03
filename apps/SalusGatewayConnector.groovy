@@ -9,9 +9,9 @@
  *  - CoCoHue - Hue Bridge Integration
  */
 
-/* Id: ebeb3ab */
-/* Date: 2026-12-03 14:09:22 */
-/* Commit: 285 */
+/* Id: e50a4f2 */
+/* Date: 2026-12-03 14:12:03 */
+/* Commit: 287 */
 
 #include Salus_for_Hubitat.SalusCommon
 
@@ -840,7 +840,14 @@ void euidTestResponseHandler(response) {
             log.debug "Response data type: ${responseData?.class?.name}, length: ${responseData?.length}"
             if (responseData instanceof String) {
                 log.debug "Response data is String, first 100 chars: ${responseData.substring(0, Math.min(100, responseData.length()))}"
-                responseData = responseData.decodeBase64()
+                // Try to decode as base64 first
+                try {
+                    responseData = responseData.decodeBase64()
+                    log.debug "Successfully decoded base64, byte array length: ${responseData.length}"
+                } catch (e) {
+                    log.warn "Failed to decode base64, using raw bytes: ${e.message}"
+                    responseData = responseData.getBytes("UTF-8")
+                }
             } else if (responseData instanceof byte[]) {
                 log.debug "Response data is byte[], first 100 bytes (hex): ${responseData[0..Math.min(99, responseData.length-1)].collect { String.format('%02x', it) }.join(' ')}"
             }
