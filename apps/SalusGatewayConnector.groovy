@@ -9,9 +9,9 @@
  *  - CoCoHue - Hue Bridge Integration
  */
 
-/* Id: 97112cb */
-/* Date: 2026-12-03 02:01:09 */
-/* Commit: 269 */
+/* Id: 3b03b2a */
+/* Date: 2026-12-03 02:07:55 */
+/* Commit: 270 */
 
 #include Salus_for_Hubitat.SalusCommon
 
@@ -87,7 +87,7 @@ void updated() {
 void testConnectionBtn() {
     log.info "IP connectivity test requested via button"
     testIpConnectivity(settings.gatewayIP)
-    // Async callback will call updated() to refresh page with results
+    // Async callback will set state, page will refresh automatically
 }
 
 /**
@@ -97,7 +97,7 @@ void testConnectionBtn() {
 void testEuidBtn() {
     log.info "EUID/Logical communication test requested via button"
     testEuidCommunication(settings.gatewayIP, settings.euidToken)
-    // Async callback will call updated() to refresh page with results
+    // Async callback will set state, page will refresh automatically
 }
 
 /**
@@ -669,8 +669,7 @@ void ipConnectivityResponseHandler(response) {
     }
     
     state.testConnectionResult = result
-    // Refresh the page to show results
-    updated()
+    // Don't call updated() from async callback - state change will trigger page refresh
 }
 
 /**
@@ -733,8 +732,7 @@ void euidTestResponseHandler(response) {
     }
     
     state.euidTestResult = result
-    // Refresh the page to show results
-    updated()
+    // Don't call updated() from async callback - state change will trigger page refresh
 }
 
 
