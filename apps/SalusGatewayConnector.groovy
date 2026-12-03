@@ -9,9 +9,9 @@
  *  - CoCoHue - Hue Bridge Integration
  */
 
-/* Id: e50a4f2 */
-/* Date: 2026-12-03 14:12:03 */
-/* Commit: 287 */
+/* Id: 0163a36 */
+/* Date: 2026-12-03 14:17:07 */
+/* Commit: 288 */
 
 #include Salus_for_Hubitat.SalusCommon
 
@@ -61,6 +61,13 @@ void updated() {
     } else {
         state.debugEnabled = false
         unschedule("disableDebugLogging")
+    }
+    
+    // Validate EUID format first - if invalid, don't proceed and keep page open
+    String euidError = validateEuid(settings.euidToken)
+    if (euidError) {
+        log.error "EUID validation failed: ${euidError}"
+        return  // Don't proceed, keep page open
     }
     
     // Auto-run connectivity tests in sequence during installation/update
@@ -125,23 +132,25 @@ void testEuidBtn() {
 /**
  * Validate EUID token format
  * Checks: 16 hex chars, valid hex chars, not all same char
+ * Returns error message string on failure, null on success (Hubitat validator pattern)
  */
-void validateEuid(String value) {
+String validateEuid(String value) {
     if (!value) {
-        throw new InvalidSettingException("EUID is required")
+        return "EUID is required"
     }
     // Check length
     if (value.length() != 16) {
-        throw new InvalidSettingException("EUID must be exactly 16 characters (got ${value.length()})")
+        return "EUID must be exactly 16 characters (got ${value.length()})"
     }
     // Check valid hex characters
     if (!value.matches(/^[0-9A-Fa-f]{16}$/)) {
-        throw new InvalidSettingException("EUID must contain only hex characters (0-9, A-F)")
+        return "EUID must contain only hex characters (0-9, A-F)"
     }
     // Check not all same character
     if (value.toSet().size() == 1) {
-        throw new InvalidSettingException("EUID cannot be all the same character")
+        return "EUID cannot be all the same character"
     }
+    return null  // Valid
 }
 
 /**
