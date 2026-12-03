@@ -9,9 +9,9 @@
  *  - CoCoHue - Hue Bridge Integration
  */
 
-/* Id: 3b03b2a */
-/* Date: 2026-12-03 02:07:55 */
-/* Commit: 270 */
+/* Id: 2516af8 */
+/* Date: 2026-12-03 02:13:57 */
+/* Commit: 271 */
 
 #include Salus_for_Hubitat.SalusCommon
 
@@ -340,7 +340,9 @@ def fetchGatewayData() {
             headers: ["content-type":"application/json"],
             timeout: state.httpTimeout
         ]
-        asynchttpPost("handleGatewayResponse", params)
+        httpPost(params) { response ->
+            handleGatewayResponse(response)
+        }
         
         return null  // Data is fetched asynchronously, actual processing in handleGatewayResponse
     } catch (e) {
@@ -652,7 +654,9 @@ void testIpConnectivity(String gatewayIP) {
         uri: "http://${gatewayIP}:80/",
         timeout: 5
     ]
-    asynchttpGet("ipConnectivityResponseHandler", params)
+    httpGet(params) { response ->
+        ipConnectivityResponseHandler(response)
+    }
 }
 
 /**
@@ -700,7 +704,9 @@ void testEuidCommunication(String gatewayIP, String euidToken) {
         headers: ["content-type":"application/json"],
         timeout: state.httpTimeout
     ]
-    asynchttpPost("euidTestResponseHandler", params)
+    httpPost(params) { response ->
+        euidTestResponseHandler(response)
+    }
 }
 
 /**
@@ -1007,7 +1013,9 @@ Boolean executeGatewayCommandWithRetry(String deviceId, String command, Object p
             headers: ["content-type":"application/json"],
             timeout: state.httpTimeout
         ]
-        asynchttpPost("commandResponseHandler", httpParams)
+        httpPost(httpParams) { response ->
+            commandResponseHandler(response)
+        }
         return true
     } catch (e) {
         log.error "Command failed (attempt ${retryCount + 1}): ${e}"
