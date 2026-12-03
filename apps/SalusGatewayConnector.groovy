@@ -9,9 +9,9 @@
  *  - CoCoHue - Hue Bridge Integration
  */
 
-/* Id: 0163a36 */
-/* Date: 2026-12-03 14:17:07 */
-/* Commit: 288 */
+/* Id: f4299e1 */
+/* Date: 2026-12-03 14:18:29 */
+/* Commit: 289 */
 
 #include Salus_for_Hubitat.SalusCommon
 
@@ -67,7 +67,10 @@ void updated() {
     String euidError = validateEuid(settings.euidToken)
     if (euidError) {
         log.error "EUID validation failed: ${euidError}"
-        return  // Don't proceed, keep page open
+        // Force page refresh to show validation error
+        runIn(1, "refreshPage")
+        // Throw exception to prevent page from closing
+        throw new InvalidSettingException(euidError)
     }
     
     // Auto-run connectivity tests in sequence during installation/update
