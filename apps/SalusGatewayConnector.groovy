@@ -9,9 +9,9 @@
  *  - CoCoHue - Hue Bridge Integration
  */
 
-/* Id: 7e8c768 */
-/* Date: 2026-12-03 16:24:18 */
-/* Commit: 298 */
+/* Id: f61d23b */
+/* Date: 2026-12-03 17:41:17 */
+/* Commit: 300 */
 
 #include Salus_for_Hubitat.SalusCommon
 
@@ -860,6 +860,7 @@ void testEuidCommunication(String gatewayIP, String euidToken) {
         e.printStackTrace()
         throw e
     }
+}
 
 /**
  * Handle EUID test response
