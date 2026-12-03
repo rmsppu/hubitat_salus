@@ -9,9 +9,9 @@
  *  - CoCoHue - Hue Bridge Integration
  */
 
-/* Id: f4299e1 */
-/* Date: 2026-12-03 14:18:29 */
-/* Commit: 289 */
+/* Id: 872111c */
+/* Date: 2026-12-03 14:27:28 */
+/* Commit: 290 */
 
 #include Salus_for_Hubitat.SalusCommon
 
@@ -863,6 +863,7 @@ void euidTestResponseHandler(response) {
             } else if (responseData instanceof byte[]) {
                 log.debug "Response data is byte[], first 100 bytes (hex): ${responseData[0..Math.min(99, responseData.length-1)].collect { String.format('%02x', it) }.join(' ')}"
             }
+            log.debug "About to decrypt with EUID: ${state.euidToken}, data length: ${responseData.length}"
             String decryptedData = decryptPayload(responseData, state.euidToken)
             log.debug "Decrypted data length: ${decryptedData?.length()}, first 200 chars: ${decryptedData?.substring(0, Math.min(200, decryptedData.length()))}"
             def parsedData = new JsonSlurper().parseText(decryptedData)
