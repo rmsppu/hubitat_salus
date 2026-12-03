@@ -9,9 +9,9 @@
  *  - CoCoHue - Hue Bridge Integration
  */
 
-/* Id: cd3082e */
-/* Date: 2026-12-03 13:46:14 */
-/* Commit: 279 */
+/* Id: dc8809f */
+/* Date: 2026-12-03 13:56:53 */
+/* Commit: 280 */
 
 #include Salus_for_Hubitat.SalusCommon
 
@@ -750,6 +750,8 @@ void testEuidCommunication(String gatewayIP, String euidToken) {
     // Send encrypted readall request
     String requestBody = '{"requestAttr": "readall"}'
     byte[] encrypted = encryptPayload(requestBody, euidToken)
+    log.debug "EUID test: requestBody=$requestBody"
+    log.debug "EUID test: encrypted length=${encrypted.length}, first 50 bytes (hex): ${encrypted[0..Math.min(49, encrypted.length-1)].collect { String.format('%02x', it) }.join(' ')}"
     
     // Use async HTTP POST with callback
     def params = [
@@ -780,13 +782,13 @@ void euidTestResponseHandler(response) {
             byte[] responseData = response.data
             log.debug "Response data type: ${responseData?.class?.name}, length: ${responseData?.length}"
             if (responseData instanceof String) {
-                log.debug "Response data (first 100 chars): ${responseData.substring(0, Math.min(100, responseData.length()))}"
+                log.debug "Response data is String, first 100 chars: ${responseData.substring(0, Math.min(100, responseData.length()))}"
                 responseData = responseData.decodeBase64()
             } else if (responseData instanceof byte[]) {
-                log.debug "Response data (first 100 bytes): ${responseData[0..Math.min(99, responseData.length-1)].collect { String.format('%02x', it) }.join(' ')}"
+                log.debug "Response data is byte[], first 100 bytes (hex): ${responseData[0..Math.min(99, responseData.length-1)].collect { String.format('%02x', it) }.join(' ')}"
             }
             String decryptedData = decryptPayload(responseData, state.euidToken)
-            log.debug "Decrypted data (first 200 chars): ${decryptedData.substring(0, Math.min(200, decryptedData.length()))}"
+            log.debug "Decrypted data length: ${decryptedData?.length()}, first 200 chars: ${decryptedData?.substring(0, Math.min(200, decryptedData.length()))}"
             def parsedData = new JsonSlurper().parseText(decryptedData)
             if (parsedData && parsedData instanceof Map) {
                 result = [success: true, message: "EUID test successful - encrypted communication working", failureLayer: "none"]
