@@ -9,9 +9,9 @@
  *  - CoCoHue - Hue Bridge Integration
  */
 
-/* Id: d6b9e00 */
-/* Date: 2026-12-03 02:22:33 */
-/* Commit: 273 */
+/* Id: c87bc3b */
+/* Date: 2026-12-03 12:24:58 */
+/* Commit: 274 */
 
 #include Salus_for_Hubitat.SalusCommon
 
@@ -284,9 +284,9 @@ def pageMain() {
             // Show test connection result if available
             if (state.testConnectionResult) {
                 if (state.testConnectionResult.success) {
-                    paragraph "✅ IP connectivity test successful: ${state.testConnectionResult.message}"
+                    paragraph "✅ IP connectivity test successful: ${state.testConnectionResult.message} [${state.testConnectionResult.failureLayer ?: 'none'}]"
                 } else {
-                    paragraph "❌ IP connectivity test failed: ${state.testConnectionResult.message}"
+                    paragraph "❌ IP connectivity test failed: ${state.testConnectionResult.message} [${state.testConnectionResult.failureLayer ?: 'unknown'}]"
                 }
             }
             // Test EUID/logical connectivity button
@@ -299,9 +299,9 @@ def pageMain() {
             // Show EUID test result if available
             if (state.euidTestResult) {
                 if (state.euidTestResult.success) {
-                    paragraph "✅ EUID test successful: ${state.euidTestResult.message}"
+                    paragraph "✅ EUID test successful: ${state.euidTestResult.message} [${state.euidTestResult.failureLayer ?: 'none'}]"
                 } else {
-                    paragraph "❌ EUID test failed: ${state.euidTestResult.message}"
+                    paragraph "❌ EUID test failed: ${state.euidTestResult.message} [${state.euidTestResult.failureLayer ?: 'unknown'}]"
                 }
             }
         }
@@ -662,8 +662,46 @@ void testIpConnectivity(String gatewayIP) {
     } catch (e) {
         // Handle exception (e.g., 404 throws ExecutorHttpResponseException)
         log.debug "httpGet threw exception: ${e.message}"
-        // Create a mock response with status 404 to indicate gateway is reachable
-        def mockResponse = [status: 404, data: null, errorMessage: null]
+        // Analyze exception to determine failure layer
+        def errorMsg = e.message.toLowerCase()
+        def layer = "unknown"
+        def detail = e.message
+        
+        if (errorMsg.contains("unknownhost") || errorMsg.contains("dns") || errorMsg.contains("nameresolution")) {
+            layer = "layer3_dns"
+            detail = "DNS resolution failed for '${gatewayIP}'"
+        } else if (errorMsg.contains("connection refused") || errorMsg.contains("connectexception") || errorMsg.contains("connectionreset")) {
+            layer = "layer4_tcp"
+            detail = "TCP connection to port 80 refused or reset"
+        } else if (errorMsg.contains("timeout") || errorMsg.contains("timed out")) {
+            layer = "layer4_tcp"
+            detail = "TCP connection to port 80 timed out (5s)"
+        } else if (errorMsg.contains("http") && (errorMsg.contains("404") || errorMsg.contains("not found"))) {
+            // 404 is actually success - gateway is reachable
+            layer = "layer7_http"
+            detail = "HTTP 404 - gateway reachable"
+        } else if (errorMsg.contains("http") && (errorMsg.contains("500") || errorMsg.contains("502") || errorMsg.contains("503") || errorMsg.contains("504"))) {
+            layer = "layer7_http"
+            detail = "HTTP server error: ${e.message}"
+        }
+        
+        log.info "Connectivity test: ${detail} [${layer}]"
+        
+        // Create a mock response with status based on layer
+        int mockStatus
+        boolean success
+        if (layer == "layer3_dns" || layer == "layer4_tcp") {
+            mockStatus = -1
+            success = false
+        } else if (layer == "layer7_http" && detail.contains("404")) {
+            mockStatus = 404
+            success = true
+        } else {
+            mockStatus = 0
+            success = false
+        }
+        
+        def mockResponse = [status: mockStatus, data: null, errorMessage: detail, failureLayer: layer]
         ipConnectivityResponseHandler(mockResponse)
     }
 }
@@ -674,13 +712,16 @@ void testIpConnectivity(String gatewayIP) {
 void ipConnectivityResponseHandler(response) {
     Map result
     if (response.status < 0) {
-        result = [success: false, message: "Network error: ${response.errorMessage ?: 'Unknown network error'}"]
+        // Network/TCP layer failure
+        def layer = response.failureLayer ?: "layer4_tcp"
+        def detail = response.errorMessage ?: "Network error (connection refused, timeout, or DNS)"
+        result = [success: false, message: detail, failureLayer: layer]
     } else if (response.status >= 200 && response.status < 500) {
         // Any HTTP response (2xx, 3xx, 4xx) means gateway is reachable at network level
         // 404 is expected since gateway root endpoint doesn't exist
-        result = [success: true, message: "Gateway reachable at ${state.gatewayIP} (HTTP ${response.status})"]
+        result = [success: true, message: "Gateway reachable at ${state.gatewayIP} (HTTP ${response.status})", failureLayer: "none"]
     } else {
-        result = [success: false, message: "Gateway returned HTTP ${response.status}"]
+        result = [success: false, message: "Gateway returned HTTP ${response.status}", failureLayer: "layer7_http"]
     }
     
     state.testConnectionResult = result
@@ -726,7 +767,10 @@ void testEuidCommunication(String gatewayIP, String euidToken) {
 void euidTestResponseHandler(response) {
     Map result
     if (response.status < 0) {
-        result = [success: false, message: "Network error: ${response.errorMessage ?: 'Unknown network error'}"]
+        // Network/TCP layer failure
+        def layer = "layer4_tcp"
+        def detail = response.errorMessage ?: "Network error (connection refused, timeout, or DNS)"
+        result = [success: false, message: detail, failureLayer: layer]
     } else if (response.status == 200) {
         try {
             // Try to decrypt and parse response
@@ -737,15 +781,28 @@ void euidTestResponseHandler(response) {
             String decryptedData = decryptPayload(responseData, state.euidToken)
             def parsedData = new JsonSlurper().parseText(decryptedData)
             if (parsedData && parsedData instanceof Map) {
-                result = [success: true, message: "EUID test successful - encrypted communication working"]
+                result = [success: true, message: "EUID test successful - encrypted communication working", failureLayer: "none"]
             } else {
-                result = [success: false, message: "Gateway responded but returned invalid data format"]
+                result = [success: false, message: "Gateway responded but returned invalid data format", failureLayer: "layer7_protocol"]
             }
         } catch (Exception e) {
-            result = [success: false, message: "EUID test failed - decryption/parsing error: ${e.message}"]
+            // Decryption failure - likely incorrect EUID or encryption mismatch
+            def layer = "layer7_crypto"
+            def detail = "EUID test failed - decryption/parsing error: ${e.message}"
+            result = [success: false, message: detail, failureLayer: layer]
         }
+    } else if (response.status >= 400 && response.status < 500) {
+        // HTTP 4xx - gateway reachable but client error (wrong path, auth, etc)
+        def layer = "layer7_http"
+        def detail = "HTTP ${response.status}: Gateway reachable but returned client error"
+        result = [success: false, message: detail, failureLayer: layer]
+    } else if (response.status >= 500 && response.status < 600) {
+        // HTTP 5xx - gateway reachable but server error
+        def layer = "layer7_http"
+        def detail = "HTTP ${response.status}: Gateway reachable but returned server error"
+        result = [success: false, message: detail, failureLayer: layer]
     } else {
-        result = [success: false, message: "Gateway returned HTTP ${response.status}"]
+        result = [success: false, message: "Gateway returned HTTP ${response.status}", failureLayer: "unknown"]
     }
     
     state.euidTestResult = result
