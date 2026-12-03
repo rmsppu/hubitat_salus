@@ -5,6 +5,9 @@ __pycache__/
 dist/
 build/
 
+# Groovy/Java compiled classes
+*.class
+
 # Virtual environments
 .venv/
 venv/
