@@ -9,13 +9,14 @@
  *  - CoCoHue - Hue Bridge Integration
  */
 
-/* Id: e5cd17a */
-/* Date: 2026-12-03 14:44:46 */
-/* Commit: 292 */
+/* Id: ec17101 */
+/* Date: 2026-12-03 14:50:45 */
+/* Commit: 293 */
 
 #include Salus_for_Hubitat.SalusCommon
 
 import groovy.json.JsonSlurper
+import java.security.MessageDigest
 
 @Field static final Integer POLL_INTERVAL_MINUTES = 5
 @Field static final Integer MAX_COMMAND_RETRIES = 3
@@ -853,11 +854,14 @@ void euidTestResponseHandler(response) {
         result = [success: false, message: detail, failureLayer: layer]
     } else if (response.status == 200) {
         try {
+            log.debug "EUID test: Starting decryption process"
             // Try to decrypt and parse response
             byte[] responseData = response.data
             log.debug "Response data type: ${responseData?.class?.name}, length: ${responseData?.length}"
             if (responseData instanceof String) {
                 log.debug "Response data is String, first 100 chars: ${responseData.substring(0, Math.min(100, responseData.length()))}"
+                log.debug "Full response string length: ${responseData.length()}"
+                log.debug "First 200 chars of response: ${responseData.substring(0, Math.min(200, responseData.length()))}"
                 // Try to decode as base64 first
                 try {
                     responseData = responseData.decodeBase64()
@@ -869,8 +873,8 @@ void euidTestResponseHandler(response) {
             } else if (responseData instanceof byte[]) {
                 log.debug "Response data is byte[], first 100 bytes (hex): ${responseData[0..Math.min(99, responseData.length-1)].collect { String.format('%02x', it) }.join(' ')}"
             }
-            log.debug "About to decrypt with EUID: ${state.euidToken}, data length: ${responseData.length}"
-            log.debug "Response data first 32 bytes (hex): ${responseData[0..Math.min(31, responseData.length-1)].collect { String.format('%02x', it) }.join(' ')}"
+            log.debug "After base64 handling - responseData length: ${responseData.length}"
+            log.debug "First 32 bytes (hex): ${responseData[0..Math.min(31, responseData.length-1)].collect { String.format('%02x', it) }.join(' ')}"
             // Generate key for manual decryption test
             def md = MessageDigest.getInstance("MD5")
             def keyMaterial = md.digest("Salus-${state.euidToken.toLowerCase()}".getBytes())
