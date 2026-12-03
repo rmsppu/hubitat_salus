@@ -9,9 +9,9 @@
  *  - CoCoHue - Hue Bridge Integration
  */
 
-/* Id: 7f14ba5 */
-/* Date: 2026-12-03 14:07:20 */
-/* Commit: 283 */
+/* Id: ebeb3ab */
+/* Date: 2026-12-03 14:09:22 */
+/* Commit: 285 */
 
 #include Salus_for_Hubitat.SalusCommon
 
@@ -120,6 +120,28 @@ void testEuidBtn() {
     log.info "EUID/Logical communication test requested via button"
     testEuidCommunication(settings.gatewayIP, settings.euidToken)
     // Async callback will set state, page will refresh automatically
+}
+
+/**
+ * Validate EUID token format
+ * Checks: 16 hex chars, valid hex chars, not all same char
+ */
+void validateEuid(String value) {
+    if (!value) {
+        throw new InvalidSettingException("EUID is required")
+    }
+    // Check length
+    if (value.length() != 16) {
+        throw new InvalidSettingException("EUID must be exactly 16 characters (got ${value.length()})")
+    }
+    // Check valid hex characters
+    if (!value.matches(/^[0-9A-Fa-f]{16}$/)) {
+        throw new InvalidSettingException("EUID must contain only hex characters (0-9, A-F)")
+    }
+    // Check not all same character
+    if (value.toSet().size() == 1) {
+        throw new InvalidSettingException("EUID cannot be all the same character")
+    }
 }
 
 /**
@@ -271,9 +293,10 @@ Boolean isConfigured() {
                input "gatewayIP", "string", title: "Gateway IP Address", 
                      description: "IP or hostname of your Salus UG600 gateway", 
                      required: true
-               input "euidToken", "string", title: "EUID Token", 
-                     description: "EUID from gateway label", 
-                     required: true, secure: true
+           input "euidToken", "string", title: "EUID Token", 
+                 description: "EUID from gateway label (16 hex characters: 0-9, A-F)", 
+                 required: true, secure: true,
+                 validator: "validateEuid"
                input "pollInterval", "enum", title: "Polling Interval (minutes)", 
                      options: [1:"1 min", 2:"2 min", 5:"5 min", 10:"10 min", 15:"15 min", 30:"30 min"],
                      defaultValue: 5
@@ -832,7 +855,7 @@ void euidTestResponseHandler(response) {
         } catch (Exception e) {
             // Decryption failure - likely incorrect EUID or encryption mismatch
             def layer = "layer7_crypto"
-            def detail = "EUID test failed - decryption/parsing error: ${e.message}"
+            def detail = "EUID test failed - decryption/parsing error: ${e.message}. Please verify the EUID is correct (16 hex characters from gateway label)."
             log.error "Decryption error: ${e.message}"
             log.error "Decrypted data that failed to parse: ${decryptedData?.substring(0, Math.min(500, decryptedData?.length() ?: 0))}"
             e.printStackTrace()
