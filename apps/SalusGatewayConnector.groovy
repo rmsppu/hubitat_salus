@@ -9,9 +9,9 @@
  *  - CoCoHue - Hue Bridge Integration
  */
 
-/* Id: ec17101 */
-/* Date: 2026-12-03 14:50:45 */
-/* Commit: 293 */
+/* Id: 8904b8c */
+/* Date: 2026-12-03 15:01:17 */
+/* Commit: 294 */
 
 #include Salus_for_Hubitat.SalusCommon
 
@@ -65,17 +65,16 @@ void updated() {
     }
     
         // Validate EUID format first - if invalid, don't proceed and keep page open
-    log.debug "Validating EUID: '${settings.euidToken}' (length: ${settings.euidToken?.length() ?: 0})"
-    String euidError = validateEuid(settings.euidToken)
-    if (euidError) {
-        log.error "EUID validation failed: ${euidError}"
-        // Force page refresh to show validation error
-        runIn(1, "refreshPage")
-        // Throw exception to prevent page from closing
-        throw new InvalidSettingException(euidError)
-    } else {
-        log.debug "EUID validation passed"
-    }
+        log.debug "Validating EUID: '${settings.euidToken}' (length: ${settings.euidToken?.length() ?: 0})"
+        String euidError = validateEuid(settings.euidToken)
+        if (euidError) {
+            log.error "EUID validation failed: ${euidError}"
+            // Force page refresh to show validation error
+            runIn(1, "refreshPage")
+            return  // Don't proceed, validator error will be shown by Hubitat
+        } else {
+            log.debug "EUID validation passed"
+        }
     
     // Auto-run connectivity tests in sequence during installation/update
     // Only run if we have gateway IP and EUID
