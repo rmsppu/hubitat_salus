@@ -9,9 +9,9 @@
  *  - CoCoHue - Hue Bridge Integration
  */
 
-/* Id: 79af14a */
-/* Date: 2026-12-02 19:47:26 */
-/* Commit: 265 */
+/* Id: 7d9a8ee */
+/* Date: 2026-12-03 01:24:17 */
+/* Commit: 266 */
 
 #include Salus_for_Hubitat.SalusCommon
 
@@ -47,20 +47,6 @@ void updated() {
         return
     }
     
-    // Handle Test IP Connectivity button
-    if (settings.testConnectionBtn) {
-        log.info "IP connectivity test requested"
-        testIpConnectivity(settings.gatewayIP)
-        return  // Don't initialize, async callback will update page
-    }
-    
-    // Handle Test EUID/Logical Communication button
-    if (settings.testEuidBtn) {
-        log.info "EUID/Logical communication test requested"
-        testEuidCommunication(settings.gatewayIP, settings.euidToken)
-        return  // Don't initialize, async callback will update page
-    }
-    
     // Handle debug logging settings
     if (settings.enableDebug) {
         if (settings.enablePersistentDebug) {
@@ -92,6 +78,26 @@ void updated() {
         return
     }
     initialize()
+}
+
+/**
+ * Handler for "Test IP Connectivity" button
+ * Called when the button is clicked (type: "button" with submitOnChange: false)
+ */
+void testConnectionBtn() {
+    log.info "IP connectivity test requested via button"
+    testIpConnectivity(settings.gatewayIP)
+    // Async callback will call updated() to refresh page with results
+}
+
+/**
+ * Handler for "Test EUID / Logical Communication" button
+ * Called when the button is clicked (type: "button" with submitOnChange: false)
+ */
+void testEuidBtn() {
+    log.info "EUID/Logical communication test requested via button"
+    testEuidCommunication(settings.gatewayIP, settings.euidToken)
+    // Async callback will call updated() to refresh page with results
 }
 
 void deleted() {
@@ -239,8 +245,9 @@ def pageMain() {
                   defaultValue: "C"
             // Test IP connectivity button
             if (settings.gatewayIP) {
-                input "testConnectionBtn", "submit", title: "Test IP Connectivity", 
+                input "testConnectionBtn", "button", title: "Test IP Connectivity", 
                       description: "Test basic IP connectivity to the Salus Gateway (ping + HTTP GET)", 
+                      submitOnChange: false,
                       required: false
             }
         }
@@ -266,8 +273,9 @@ def pageMain() {
             }
             // Test EUID/logical connectivity button
             if (state.testConnectionResult?.success && settings.euidToken) {
-                input "testEuidBtn", "submit", title: "Test EUID / Logical Communication", 
+                input "testEuidBtn", "button", title: "Test EUID / Logical Communication", 
                       description: "Test full encrypted communication with the Salus Gateway using the provided EUID", 
+                      submitOnChange: false,
                       required: false
             }
             // Show EUID test result if available
