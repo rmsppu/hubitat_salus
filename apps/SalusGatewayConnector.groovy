@@ -9,9 +9,9 @@
  *  - CoCoHue - Hue Bridge Integration
  */
 
-/* Id: 90ee543 */
-/* Date: 2026-12-03 19:17:14 */
-/* Commit: 310 */
+/* Id: 0f33942 */
+/* Date: 2026-12-03 19:20:11 */
+/* Commit: 311 */
 
 #include Salus_for_Hubitat.SalusCommon
 
@@ -457,7 +457,7 @@ void handleGatewayResponse(response) {
             responseData = responseData.decodeBase64()
         } else if (responseData instanceof java.io.InputStream) {
             // Read InputStream to byte array
-            responseData = responseData.bytes
+            responseData = responseData.readAllBytes()
         }
         String decryptedData = decryptPayload(responseData, state.euidToken)
         
@@ -898,7 +898,7 @@ void euidTestResponseHandler(response) {
                 responseData = responseData.decodeBase64()
             } else if (responseData instanceof java.io.InputStream) {
                 // Read InputStream to byte array
-                responseData = responseData.bytes
+                responseData = responseData.readAllBytes()
             }
             String decryptedData = decryptPayload(responseData, state.euidToken)
             log.debug "Decrypted data length: ${decryptedData?.length()}, first 200 chars: ${decryptedData?.substring(0, Math.min(200, decryptedData.length()))}"
