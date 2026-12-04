@@ -9,9 +9,9 @@
  *  - CoCoHue - Hue Bridge Integration
  */
 
-/* Id: 5f1e84a */
-/* Date: 2026-12-03 19:07:06 */
-/* Commit: 308 */
+/* Id: 2f13d91 */
+/* Date: 2026-12-03 19:14:30 */
+/* Commit: 309 */
 
 #include Salus_for_Hubitat.SalusCommon
 
@@ -450,11 +450,14 @@ void handleGatewayResponse(response) {
     // Process successful response
     try {
         // Decrypt the response data using the EUID-based key
-        // response.data may be String or byte[] depending on Hubitat version
+        // response.data may be String, byte[], or InputStream depending on Hubitat version
         byte[] responseData = response.data
         if (responseData instanceof String) {
             // Convert base64 encoded string to byte array
             responseData = responseData.decodeBase64()
+        } else if (responseData instanceof java.io.InputStream) {
+            // Read InputStream to byte array
+            responseData = responseData.bytes
         }
         String decryptedData = decryptPayload(responseData, state.euidToken)
         
@@ -876,6 +879,8 @@ void euidTestResponseHandler(response) {
         log.debug "Response data (String, first 200 chars): ${response.data.substring(0, Math.min(200, response.data.length()))}"
     } else if (response.data instanceof byte[]) {
         log.debug "Response data (byte[], first 100 bytes hex): ${response.data[0..Math.min(99, response.data.length-1)].collect { String.format('%02x', it) }.join(' ')}"
+    } else if (response.data instanceof java.io.InputStream) {
+        log.debug "Response data is InputStream, reading to byte array"
     }
     if (response.status < 0) {
         // Network/TCP layer failure
@@ -886,11 +891,14 @@ void euidTestResponseHandler(response) {
         try {
             log.debug "EUID test: Starting decryption process"
             // Decrypt the response data using the EUID-based key (same as handleGatewayResponse)
-            // response.data may be String or byte[] depending on Hubitat version
+            // response.data may be String, byte[], or InputStream depending on Hubitat version
             byte[] responseData = response.data
             if (responseData instanceof String) {
                 // Convert base64 encoded string to byte array
                 responseData = responseData.decodeBase64()
+            } else if (responseData instanceof java.io.InputStream) {
+                // Read InputStream to byte array
+                responseData = responseData.bytes
             }
             String decryptedData = decryptPayload(responseData, state.euidToken)
             log.debug "Decrypted data length: ${decryptedData?.length()}, first 200 chars: ${decryptedData?.substring(0, Math.min(200, decryptedData.length()))}"
