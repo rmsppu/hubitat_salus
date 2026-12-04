@@ -11,9 +11,9 @@
 *  - Kasa Hubitat Integration
 */ 
 
-/* Id: 131221e */
-/* Date: 2026-12-04 01:08:44 */
-/* Commit: 316 */
+/* Id: d0bba30 */
+/* Date: 2026-12-04 01:22:05 */
+/* Commit: 319 */
 
 import groovy.transform.Field
 import java.security.MessageDigest
@@ -169,6 +169,7 @@ static String decryptPayload(byte[] ciphertext, String euid) {
     // Try AES-256-CBC first (legacy UGE600/older UG800)
     try {
         byte[] key = generateEncryptionKey(euid)
+        log.debug "Trying AES-256-CBC with key (first 16 bytes hex): ${key[0..15].collect { String.format('%02x', it) }.join(' ')}"
         Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding")
         cipher.init(Cipher.DECRYPT_MODE, new SecretKeySpec(key, "AES"), new IvParameterSpec(IV))
         
@@ -181,9 +182,11 @@ static String decryptPayload(byte[] ciphertext, String euid) {
         byte[] decrypted = cipher.doFinal(ciphertext)
         return new String(decrypted, "UTF-8")
     } catch (Exception e256) {
+        log.debug "AES-256-CBC failed: ${e256.message}"
         // Fall back to AES-128-CBC (intermediate firmware variant)
         try {
             byte[] key = generateEncryptionKey128(euid)
+            log.debug "Trying AES-128-CBC with key (hex): ${key.collect { String.format('%02x', it) }.join(' ')}"
             Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding")
             cipher.init(Cipher.DECRYPT_MODE, new SecretKeySpec(key, "AES"), new IvParameterSpec(IV))
             
@@ -196,6 +199,7 @@ static String decryptPayload(byte[] ciphertext, String euid) {
             byte[] decrypted = cipher.doFinal(ciphertext)
             return new String(decrypted, "UTF-8")
         } catch (Exception e128) {
+            log.debug "AES-128-CBC failed: ${e128.message}"
             throw new Exception("Decryption failed with both AES-256-CBC and AES-128-CBC: ${e128.message}")
         }
     }
