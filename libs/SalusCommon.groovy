@@ -11,9 +11,9 @@
 *  - Kasa Hubitat Integration
 */ 
 
-/* Id: a7f9bc9 */
-/* Date: 2026-09-28 14:03:56 */
-/* Commit: 245 */
+/* Id: 131221e */
+/* Date: 2026-12-04 01:08:44 */
+/* Commit: 316 */
 
 import groovy.transform.Field
 import java.security.MessageDigest
@@ -142,6 +142,15 @@ static byte[] generateEncryptionKey(String euid) {
 }
 
 /**
+ * Generate the AES-128 encryption key from EUID (fallback for some gateway firmware).
+ * Key = MD5("Salus-{euid.lower()}") (16 bytes total)
+ */
+static byte[] generateEncryptionKey128(String euid) {
+    MessageDigest md = MessageDigest.getInstance("MD5")
+    return md.digest("Salus-${euid.toLowerCase()}".getBytes())
+}
+
+/**
  * Encrypt a JSON payload using AES-256-CBC with PKCS7 padding.
  */
 static byte[] encryptPayload(String jsonPayload, String euid) {
@@ -153,21 +162,43 @@ static byte[] encryptPayload(String jsonPayload, String euid) {
 
 /**
  * Decrypt a response from the Salus gateway.
+ * Tries AES-256-CBC first, falls back to AES-128-CBC for some gateway firmware.
  * Strips any non-block-aligned trailer and decrypts the response.
  */
 static String decryptPayload(byte[] ciphertext, String euid) {
-    byte[] key = generateEncryptionKey(euid)
-    Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding")
-    cipher.init(Cipher.DECRYPT_MODE, new SecretKeySpec(key, "AES"), new IvParameterSpec(IV))
-    
-    // Strip any non-block-aligned trailer
-    int remainder = ciphertext.length % 16
-    if (remainder > 0) {
-        ciphertext = ciphertext[0..(ciphertext.length - remainder - 1)]
+    // Try AES-256-CBC first (legacy UGE600/older UG800)
+    try {
+        byte[] key = generateEncryptionKey(euid)
+        Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding")
+        cipher.init(Cipher.DECRYPT_MODE, new SecretKeySpec(key, "AES"), new IvParameterSpec(IV))
+        
+        // Strip any non-block-aligned trailer
+        int remainder = ciphertext.length % 16
+        if (remainder > 0) {
+            ciphertext = ciphertext[0..(ciphertext.length - remainder - 1)]
+        }
+        
+        byte[] decrypted = cipher.doFinal(ciphertext)
+        return new String(decrypted, "UTF-8")
+    } catch (Exception e256) {
+        // Fall back to AES-128-CBC (intermediate firmware variant)
+        try {
+            byte[] key = generateEncryptionKey128(euid)
+            Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding")
+            cipher.init(Cipher.DECRYPT_MODE, new SecretKeySpec(key, "AES"), new IvParameterSpec(IV))
+            
+            // Strip any non-block-aligned trailer
+            int remainder = ciphertext.length % 16
+            if (remainder > 0) {
+                ciphertext = ciphertext[0..(ciphertext.length - remainder - 1)]
+            }
+            
+            byte[] decrypted = cipher.doFinal(ciphertext)
+            return new String(decrypted, "UTF-8")
+        } catch (Exception e128) {
+            throw new Exception("Decryption failed with both AES-256-CBC and AES-128-CBC: ${e128.message}")
+        }
     }
-    
-    byte[] decrypted = cipher.doFinal(ciphertext)
-    return new String(decrypted, "UTF-8")
 }
 
 // =============================================================================
