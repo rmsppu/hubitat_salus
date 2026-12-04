@@ -9,9 +9,9 @@
  *  - CoCoHue - Hue Bridge Integration
  */
 
-/* Id: 73a168c */
-/* Date: 2026-12-03 20:22:16 */
-/* Commit: 313 */
+/* Id: c099e32 */
+/* Date: 2026-12-04 00:58:37 */
+/* Commit: 314 */
 
 #include Salus_for_Hubitat.SalusCommon
 
@@ -921,6 +921,15 @@ void euidTestResponseHandler(response) {
                 }
                 responseData = baos.toByteArray()
                 log.debug "Converted to byte array, length: ${responseData.length}"
+                // Log first 32 bytes as hex to determine if base64 or raw binary
+                log.debug "First 32 bytes (hex): ${responseData[0..Math.min(31, responseData.length-1)].collect { String.format('%02x', it) }.join(' ')}"
+                // Also try to interpret as string
+                try {
+                    String asString = new String(responseData, "UTF-8")
+                    log.debug "First 200 chars as UTF-8: ${asString.substring(0, Math.min(200, asString.length()))}"
+                } catch (e) {
+                    log.debug "Response is not valid UTF-8"
+                }
             } else {
                 throw new Exception("Unexpected response data type: ${rawData?.class?.name}")
             }
