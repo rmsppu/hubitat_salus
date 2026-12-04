@@ -9,9 +9,9 @@
  *  - CoCoHue - Hue Bridge Integration
  */
 
-/* Id: 1364818 */
-/* Date: 2026-12-03 19:23:59 */
-/* Commit: 312 */
+/* Id: 73a168c */
+/* Date: 2026-12-03 20:22:16 */
+/* Commit: 313 */
 
 #include Salus_for_Hubitat.SalusCommon
 
@@ -451,19 +451,24 @@ void handleGatewayResponse(response) {
     try {
         // Decrypt the response data using the EUID-based key
         // response.data may be String, byte[], or InputStream depending on Hubitat version
-        byte[] responseData = response.data
-        if (responseData instanceof String) {
+        def rawData = response.data
+        byte[] responseData
+        if (rawData instanceof String) {
             // Convert base64 encoded string to byte array
-            responseData = responseData.decodeBase64()
-        } else if (responseData instanceof java.io.InputStream) {
+            responseData = rawData.decodeBase64()
+        } else if (rawData instanceof byte[]) {
+            responseData = rawData
+        } else if (rawData instanceof java.io.InputStream) {
             // Read InputStream to byte array (manual approach for Hubitat Groovy)
             ByteArrayOutputStream baos = new ByteArrayOutputStream()
             byte[] buffer = new byte[1024]
             int len
-            while ((len = responseData.read(buffer)) != -1) {
+            while ((len = rawData.read(buffer)) != -1) {
                 baos.write(buffer, 0, len)
             }
             responseData = baos.toByteArray()
+        } else {
+            throw new Exception("Unexpected response data type: ${rawData?.class?.name}")
         }
         String decryptedData = decryptPayload(responseData, state.euidToken)
         
@@ -898,19 +903,26 @@ void euidTestResponseHandler(response) {
             log.debug "EUID test: Starting decryption process"
             // Decrypt the response data using the EUID-based key (same as handleGatewayResponse)
             // response.data may be String, byte[], or InputStream depending on Hubitat version
-            byte[] responseData = response.data
-            if (responseData instanceof String) {
+            def rawData = response.data
+            byte[] responseData
+            if (rawData instanceof String) {
                 // Convert base64 encoded string to byte array
-                responseData = responseData.decodeBase64()
-            } else if (responseData instanceof java.io.InputStream) {
+                responseData = rawData.decodeBase64()
+            } else if (rawData instanceof byte[]) {
+                responseData = rawData
+            } else if (rawData instanceof java.io.InputStream) {
                 // Read InputStream to byte array (manual approach for Hubitat Groovy)
+                log.debug "Converting InputStream to byte array"
                 ByteArrayOutputStream baos = new ByteArrayOutputStream()
                 byte[] buffer = new byte[1024]
                 int len
-                while ((len = responseData.read(buffer)) != -1) {
+                while ((len = rawData.read(buffer)) != -1) {
                     baos.write(buffer, 0, len)
                 }
                 responseData = baos.toByteArray()
+                log.debug "Converted to byte array, length: ${responseData.length}"
+            } else {
+                throw new Exception("Unexpected response data type: ${rawData?.class?.name}")
             }
             String decryptedData = decryptPayload(responseData, state.euidToken)
             log.debug "Decrypted data length: ${decryptedData?.length()}, first 200 chars: ${decryptedData?.substring(0, Math.min(200, decryptedData.length()))}"
