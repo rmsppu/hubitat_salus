@@ -9,9 +9,9 @@
  *  - CoCoHue - Hue Bridge Integration
  */
 
-/* Id: 2f13d91 */
-/* Date: 2026-12-03 19:14:30 */
-/* Commit: 309 */
+/* Id: 90ee543 */
+/* Date: 2026-12-03 19:17:14 */
+/* Commit: 310 */
 
 #include Salus_for_Hubitat.SalusCommon
 
@@ -874,7 +874,7 @@ void testEuidCommunication(String gatewayIP, String euidToken) {
 void euidTestResponseHandler(response) {
     log.debug "EUID test callback invoked with status: ${response.status}"
     Map result
-    log.debug "EUID test response status: ${response.status}, data type: ${response.data?.class?.name}, data length: ${response.data?.length}"
+    log.debug "EUID test response status: ${response.status}, data type: ${response.data?.class?.name}, data length: ${response.data instanceof byte[] ? response.data.length : (response.data instanceof String ? response.data.length() : 'InputStream')}"
     if (response.data instanceof String) {
         log.debug "Response data (String, first 200 chars): ${response.data.substring(0, Math.min(200, response.data.length()))}"
     } else if (response.data instanceof byte[]) {
