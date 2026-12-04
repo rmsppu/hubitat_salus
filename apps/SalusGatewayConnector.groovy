@@ -9,9 +9,9 @@
  *  - CoCoHue - Hue Bridge Integration
  */
 
-/* Id: 0f33942 */
-/* Date: 2026-12-03 19:20:11 */
-/* Commit: 311 */
+/* Id: 1364818 */
+/* Date: 2026-12-03 19:23:59 */
+/* Commit: 312 */
 
 #include Salus_for_Hubitat.SalusCommon
 
@@ -456,8 +456,14 @@ void handleGatewayResponse(response) {
             // Convert base64 encoded string to byte array
             responseData = responseData.decodeBase64()
         } else if (responseData instanceof java.io.InputStream) {
-            // Read InputStream to byte array
-            responseData = responseData.readAllBytes()
+            // Read InputStream to byte array (manual approach for Hubitat Groovy)
+            ByteArrayOutputStream baos = new ByteArrayOutputStream()
+            byte[] buffer = new byte[1024]
+            int len
+            while ((len = responseData.read(buffer)) != -1) {
+                baos.write(buffer, 0, len)
+            }
+            responseData = baos.toByteArray()
         }
         String decryptedData = decryptPayload(responseData, state.euidToken)
         
@@ -897,8 +903,14 @@ void euidTestResponseHandler(response) {
                 // Convert base64 encoded string to byte array
                 responseData = responseData.decodeBase64()
             } else if (responseData instanceof java.io.InputStream) {
-                // Read InputStream to byte array
-                responseData = responseData.readAllBytes()
+                // Read InputStream to byte array (manual approach for Hubitat Groovy)
+                ByteArrayOutputStream baos = new ByteArrayOutputStream()
+                byte[] buffer = new byte[1024]
+                int len
+                while ((len = responseData.read(buffer)) != -1) {
+                    baos.write(buffer, 0, len)
+                }
+                responseData = baos.toByteArray()
             }
             String decryptedData = decryptPayload(responseData, state.euidToken)
             log.debug "Decrypted data length: ${decryptedData?.length()}, first 200 chars: ${decryptedData?.substring(0, Math.min(200, decryptedData.length()))}"
