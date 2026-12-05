@@ -7,8 +7,8 @@
  *  This child app is created and managed by the SalusGatewayConnector parent app.
  */
 
-/* Id: 9ede79f */
-/* Date: 2026-12-05 13:07:00 */
+/* Id: 6e2d00f */
+/* Date: 2026-12-05 13:14:34 */
 
 #include Salus_for_Hubitat.SalusCommon
 
@@ -19,7 +19,7 @@
 // PACKAGE_VERSION: Increment on ANY git push (overall release version)
 @Field static final String SALUSSWITCHCTRL_COMPONENT_NAME = "Salus_Switch_Controller app"
 @Field static final String SALUSSWITCHCTRL_COMPONENT_VERSION = "0.1.0"
-@Field static final String SALUSSWITCHCTRL_PACKAGE_VERSION = "0.1.0"
+@Field static final String SALUSSWITCHCTRL_PACKAGE_VERSION = "0.1.1"
 @Field static final String SALUSSWITCHCTRL_BUILD_VERSION = "Salus_Switch_Controller app version ${SALUSSWITCHCTRL_COMPONENT_VERSION} (package ${SALUSSWITCHCTRL_PACKAGE_VERSION})"
 
 definition (
