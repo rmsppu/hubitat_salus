@@ -1,6 +1,6 @@
-/* Id: 7bdf03f */
-/* Date: 2026-12-05 12:56:01 */
-/* Commit: 323 */
+/* Id: 9ede79f */
+/* Date: 2026-12-05 13:07:00 */
+/* Commit: 324 */
 
 # Overview the hubitat_salus project
 
@@ -90,34 +90,36 @@ Be self-documenting. Source code must include comments for build an test steps.
 
 ### Per-Component Version (Individual .groovy files)
 Each individual Groovy source file (apps, drivers, libraries) MUST have its own version number that only changes when THAT SPECIFIC FILE changes:
-- **Component version** (e.g., `version: "0.1.0"` in `definition` or `library` block): Increment only when the specific .groovy file is modified
-- **Build version** (`BUILD_VERSION = "0.1.0-build.7bdf03f"`): Auto-populated on checkout by Git keyword filter with the blob SHA
-- **Log output**: Each `installed()` and `updated()` method MUST log the full version string including build version, commit, and date
+- **Component version** (`COMPONENT_VERSION`): Increment when the specific .groovy file is modified and committed
+- **Package version** (`PACKAGE_VERSION`): Increment on ANY git push (overall release version)
+- **Build version** (`BUILD_VERSION`): Combines both - format: `"Component Name version {COMPONENT_VERSION} (package {PACKAGE_VERSION})"`
+- **Log output**: Each `installed()` and `updated()` method MUST log the full build version string
 
-This allows users to see in the Hubitat web GUI and logs exactly which version of each component is running.
+This allows users to see in the Hubitat web GUI and logs exactly which version of each component is running, plus the overall package version.
 
 ### Overall Release Version (Per GitHub Push)
 The overall release version MUST change with EVERY GitHub push:
-- The build script/CI pipeline must increment a release version tag (e.g., `v0.1.1`, `v0.1.2`, etc.) on every push
+- Increment `PACKAGE_VERSION` in all files on every push (can be automated by release script)
 - This release version represents the complete integration state at that commit
-- All component BUILD_VERSION fields will reflect the commit SHA via `7bdf03f` keyword expansion
+- All component BUILD_VERSION fields will reflect the package version
 
 ### Implementation
 Each .groovy file must include:
 ```groovy
 // =============================================================================
-// Build/Release Version - Expanded by Git keyword filter on checkout
+// Version Numbers - Maintained manually or by release script
 // =============================================================================
+// COMPONENT_VERSION: Increment when THIS FILE changes (per-source-code version)
+// PACKAGE_VERSION: Increment on ANY git push (overall release version)
 @Field static final String COMPONENT_NAME = "Component Name"
 @Field static final String COMPONENT_VERSION = "0.1.0"
-@Field static final String BUILD_VERSION = "Component Name version ${COMPONENT_VERSION}-build.\$Id\$"
-@Field static final String BUILD_COMMIT = "\$Id\$"
-@Field static final String BUILD_DATE = "\$Date\$"
+@Field static final String PACKAGE_VERSION = "0.1.0"
+@Field static final String BUILD_VERSION = "Component Name version ${COMPONENT_VERSION} (package ${PACKAGE_VERSION})"
 ```
 
 And log on install/update:
 ```groovy
-log.info "${BUILD_VERSION} (commit: ${BUILD_COMMIT}, date: ${BUILD_DATE}) installed"
+log.info "${BUILD_VERSION} installed"
 ```
 
 ---
@@ -125,10 +127,10 @@ log.info "${BUILD_VERSION} (commit: ${BUILD_COMMIT}, date: ${BUILD_DATE}) instal
 ## Embedded keywords for Github expansion
 Each file MUST include the following comments verbatim near the top of the file:
 
-	/* Id: 7bdf03f */
-	/* Date: 2026-12-05 12:56:01 */
+	/* Id: 9ede79f */
+	/* Date: 2026-12-05 13:07:00 */
 
-If missing, those must be added. The keywords (7bdf03f, etc) must not be expanded or replaced or changed in any way
+If missing, those must be added. The keywords (9ede79f, etc) must not be expanded or replaced or changed in any way
 
 ## Revision Control Commit Messages
 All github commit messages MUST start with the name of the IDE, AI model, and agent, with version numbers. For example:

@@ -9,21 +9,22 @@
  *  - CoCoHue - Hue Bridge Integration
  */
 
-/* Id: 7bdf03f */
-/* Date: 2026-12-05 12:56:01 */
+/* Id: 9ede79f */
+/* Date: 2026-12-05 13:07:00 */
 
 #include Salus_for_Hubitat.SalusCommon
 
 import groovy.json.JsonSlurper
 
 // =============================================================================
-// Build/Release Version - Expanded by Git keyword filter on checkout
+// Version Numbers - Maintained manually or by release script
 // =============================================================================
+// COMPONENT_VERSION: Increment when THIS FILE changes (per-source-code version)
+// PACKAGE_VERSION: Increment on ANY git push (overall release version)
 @Field static final String SALUSGATEWAY_COMPONENT_NAME = "Salus_Gateway_Connector app"
 @Field static final String SALUSGATEWAY_COMPONENT_VERSION = "0.1.0"
-@Field static final String SALUSGATEWAY_BUILD_VERSION = "Salus_Gateway_Connector app version ${SALUSGATEWAY_COMPONENT_VERSION}-build.\$Id\$"
-@Field static final String SALUSGATEWAY_BUILD_COMMIT = "\$Id\$"
-@Field static final String SALUSGATEWAY_BUILD_DATE = "\$Date\$"
+@Field static final String SALUSGATEWAY_PACKAGE_VERSION = "0.1.0"
+@Field static final String SALUSGATEWAY_BUILD_VERSION = "Salus_Gateway_Connector app version ${SALUSGATEWAY_COMPONENT_VERSION} (package ${SALUSGATEWAY_PACKAGE_VERSION})"
 
 @Field static final Integer POLL_INTERVAL_MINUTES = 5
 @Field static final Integer MAX_COMMAND_RETRIES = 3
@@ -44,12 +45,12 @@ preferences {
 }
 
 void installed() {
-    log.info "${SALUSGATEWAY_BUILD_VERSION} (commit: ${SALUSGATEWAY_BUILD_COMMIT}, date: ${SALUSGATEWAY_BUILD_DATE}) installed"
+    log.info "${SALUSGATEWAY_BUILD_VERSION} installed"
     initialize()
 }
 
 void updated() {
-    log.info "${SALUSGATEWAY_BUILD_VERSION} (commit: ${SALUSGATEWAY_BUILD_COMMIT}, date: ${SALUSGATEWAY_BUILD_DATE}) updated"
+    log.info "${SALUSGATEWAY_BUILD_VERSION} updated"
     if (settings.resetConnection) {
         log.info "Manual connection reset requested - resetting failed attempt counter"
         state.failedConnectionAttempts = 0
