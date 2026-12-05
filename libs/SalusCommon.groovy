@@ -11,15 +11,24 @@
 *  - Kasa Hubitat Integration
 */ 
 
-/* Id: d0bba30 */
-/* Date: 2026-12-04 01:22:05 */
-/* Commit: 319 */
+/* Id: 9101b6f */
+/* Date: 2026-12-04 01:30:47 */
+/* Commit: 321 */
 
 import groovy.transform.Field
 import java.security.MessageDigest
 import javax.crypto.Cipher
 import javax.crypto.spec.SecretKeySpec
 import javax.crypto.spec.IvParameterSpec
+
+// =============================================================================
+// Build/Release Version - Updated per commit by build script
+// =============================================================================
+@Field static final String COMPONENT_NAME = "Salus_Common library"
+@Field static final String COMPONENT_VERSION = "0.1.0"
+@Field static final String BUILD_VERSION = "Salus_Common library version ${COMPONENT_VERSION}-build.\$NextCommitNum\$"
+@Field static final String BUILD_COMMIT = "\$NextCommitNum\$"
+@Field static final String BUILD_DATE = "\$Date\$"
 
 library (
     author: "rmsppu@github.com",

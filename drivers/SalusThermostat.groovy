@@ -27,14 +27,23 @@
  *  - Test: Change thermostat mode via Hubitat dashboard, verify state updates
  */
 
-/* Id: f0570cc */
-/* Date: 2026-09-28 23:44:25 */
-/* Commit: 264 */
+/* Id: 9101b6f */
+/* Date: 2026-12-04 01:30:47 */
+/* Commit: 321 */
 
 #include Salus_for_Hubitat.SalusCommon
 
+// =============================================================================
+// Build/Release Version - Updated per commit by build script
+// =============================================================================
+@Field static final String COMPONENT_NAME = "Salus_Thermostat driver"
+@Field static final String COMPONENT_VERSION = "0.1.0"
+@Field static final String BUILD_VERSION = "Salus_Thermostat driver version ${COMPONENT_VERSION}-build.\$NextCommitNum\$"
+@Field static final String BUILD_COMMIT = "\$NextCommitNum\$"
+@Field static final String BUILD_DATE = "\$Date\$"
+
 metadata {
-    definition(name: "Salus Thermostat", namespace: "Salus_for_Hubitat", author: "rmsppu@github.com", importUrl: "https://raw.githubusercontent.com/rmsppu/hubitat_salus/main/drivers/SalusThermostat.groovy") {
+    definition(name: "Salus Thermostat", namespace: "Salus_for_Hubitat", author: "rmsppu@github.com", importUrl: "https://raw.githubusercontent.com/rmsppu/hubitat_salus/main/drivers/SalusThermostat.groovy", version: "0.1.0") {
         // Thermostat capability
         capability "Thermostat"
         
@@ -83,17 +92,17 @@ metadata {
 }
 
 def installed() {
-    if (settings?.logEnable) log.debug "Installed Salus Thermostat device"
+    log.info "Salus Thermostat Driver v${BUILD_VERSION} (commit: ${BUILD_COMMIT}, date: ${BUILD_DATE}) installed"
     initialize()
 }
 
 def updated() {
-    if (settings?.logEnable) log.debug "Updated Salus Thermostat device"
+    log.info "Salus Thermostat Driver v${BUILD_VERSION} (commit: ${BUILD_COMMIT}, date: ${BUILD_DATE}) updated"
     initialize()
 }
 
 def deleted() {
-    if (settings?.logEnable) log.debug "Deleted Salus Thermostat device"
+    log.info "Salus Thermostat Driver v${BUILD_VERSION} (commit: ${BUILD_COMMIT}, date: ${BUILD_DATE}) deleted"
     cleanup()
 }
 
