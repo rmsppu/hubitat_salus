@@ -1,5 +1,5 @@
-/* Id: 7bdf03f */
-/* Date: 2026-12-05 12:56:01 */
+/* Id: 9ede79f */
+/* Date: 2026-12-05 13:07:00 */
 
 /**
  * GatewayCommunicator.groovy - Core Salus Gateway Communication Logic
@@ -12,13 +12,14 @@
  */
 
 // =============================================================================
-// Build/Release Version - Expanded by Git keyword filter on checkout
+// Version Numbers - Maintained manually or by release script
 // =============================================================================
+// COMPONENT_VERSION: Increment when THIS FILE changes (per-source-code version)
+// PACKAGE_VERSION: Increment on ANY git push (overall release version)
 @Field static final String GATEWAYCOMM_COMPONENT_NAME = "Gateway_Communicator library"
 @Field static final String GATEWAYCOMM_COMPONENT_VERSION = "0.1.0"
-@Field static final String GATEWAYCOMM_BUILD_VERSION = "Gateway_Communicator library version ${GATEWAYCOMM_COMPONENT_VERSION}-build.\$Id\$"
-@Field static final String GATEWAYCOMM_BUILD_COMMIT = "\$Id\$"
-@Field static final String GATEWAYCOMM_BUILD_DATE = "\$Date\$"
+@Field static final String GATEWAYCOMM_PACKAGE_VERSION = "0.1.0"
+@Field static final String GATEWAYCOMM_BUILD_VERSION = "Gateway_Communicator library version ${GATEWAYCOMM_COMPONENT_VERSION} (package ${GATEWAYCOMM_PACKAGE_VERSION})"
 
 import groovy.json.JsonSlurper
 

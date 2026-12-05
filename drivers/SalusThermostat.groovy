@@ -27,19 +27,20 @@
  *  - Test: Change thermostat mode via Hubitat dashboard, verify state updates
  */
 
-/* Id: 7bdf03f */
-/* Date: 2026-12-05 12:56:01 */
+/* Id: 9ede79f */
+/* Date: 2026-12-05 13:07:00 */
 
 #include Salus_for_Hubitat.SalusCommon
 
 // =============================================================================
-// Build/Release Version - Expanded by Git keyword filter on checkout
+// Version Numbers - Maintained manually or by release script
 // =============================================================================
+// COMPONENT_VERSION: Increment when THIS FILE changes (per-source-code version)
+// PACKAGE_VERSION: Increment on ANY git push (overall release version)
 @Field static final String SALUSTHERMOSTAT_COMPONENT_NAME = "Salus_Thermostat driver"
 @Field static final String SALUSTHERMOSTAT_COMPONENT_VERSION = "0.1.0"
-@Field static final String SALUSTHERMOSTAT_BUILD_VERSION = "Salus_Thermostat driver version ${SALUSTHERMOSTAT_COMPONENT_VERSION}-build.\$Id\$"
-@Field static final String SALUSTHERMOSTAT_BUILD_COMMIT = "\$Id\$"
-@Field static final String SALUSTHERMOSTAT_BUILD_DATE = "\$Date\$"
+@Field static final String SALUSTHERMOSTAT_PACKAGE_VERSION = "0.1.0"
+@Field static final String SALUSTHERMOSTAT_BUILD_VERSION = "Salus_Thermostat driver version ${SALUSTHERMOSTAT_COMPONENT_VERSION} (package ${SALUSTHERMOSTAT_PACKAGE_VERSION})"
 
 metadata {
     definition(name: "Salus Thermostat", namespace: "Salus_for_Hubitat", author: "rmsppu@github.com", importUrl: "https://raw.githubusercontent.com/rmsppu/hubitat_salus/main/drivers/SalusThermostat.groovy", version: "0.1.0") {
@@ -91,17 +92,17 @@ metadata {
 }
 
 def installed() {
-    log.info "${SALUSTHERMOSTAT_BUILD_VERSION} (commit: ${SALUSTHERMOSTAT_BUILD_COMMIT}, date: ${SALUSTHERMOSTAT_BUILD_DATE}) installed"
+    log.info "${SALUSTHERMOSTAT_BUILD_VERSION} installed"
     initialize()
 }
 
 def updated() {
-    log.info "${SALUSTHERMOSTAT_BUILD_VERSION} (commit: ${SALUSTHERMOSTAT_BUILD_COMMIT}, date: ${SALUSTHERMOSTAT_BUILD_DATE}) updated"
+    log.info "${SALUSTHERMOSTAT_BUILD_VERSION} updated"
     initialize()
 }
 
 def deleted() {
-    log.info "${SALUSTHERMOSTAT_BUILD_VERSION} (commit: ${SALUSTHERMOSTAT_BUILD_COMMIT}, date: ${SALUSTHERMOSTAT_BUILD_DATE}) deleted"
+    log.info "${SALUSTHERMOSTAT_BUILD_VERSION} deleted"
     cleanup()
 }
 
