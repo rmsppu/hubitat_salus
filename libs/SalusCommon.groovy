@@ -11,9 +11,8 @@
 *  - Kasa Hubitat Integration
 */ 
 
-/* Id: 51df78a */
-/* Date: 2026-12-05 12:50:12 */
-/* Commit: 322 */
+/* Id: 7bdf03f */
+/* Date: 2026-12-05 12:56:01 */
 
 import groovy.transform.Field
 import java.security.MessageDigest
@@ -22,12 +21,12 @@ import javax.crypto.spec.SecretKeySpec
 import javax.crypto.spec.IvParameterSpec
 
 // =============================================================================
-// Build/Release Version - Updated per commit by build script
+// Build/Release Version - Expanded by Git keyword filter on checkout
 // =============================================================================
 @Field static final String SALUSCOMMON_COMPONENT_NAME = "Salus_Common library"
 @Field static final String SALUSCOMMON_COMPONENT_VERSION = "0.1.0"
-@Field static final String SALUSCOMMON_BUILD_VERSION = "Salus_Common library version ${SALUSCOMMON_COMPONENT_VERSION}-build.\$NextCommitNum\$"
-@Field static final String SALUSCOMMON_BUILD_COMMIT = "\$NextCommitNum\$"
+@Field static final String SALUSCOMMON_BUILD_VERSION = "Salus_Common library version ${SALUSCOMMON_COMPONENT_VERSION}-build.\$Id\$"
+@Field static final String SALUSCOMMON_BUILD_COMMIT = "\$Id\$"
 @Field static final String SALUSCOMMON_BUILD_DATE = "\$Date\$"
 
 library (

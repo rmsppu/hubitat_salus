@@ -7,19 +7,18 @@
  *  This child app is created and managed by the SalusGatewayConnector parent app.
  */
 
-/* Id: 51df78a */
-/* Date: 2026-12-05 12:50:12 */
-/* Commit: 322 */
+/* Id: 7bdf03f */
+/* Date: 2026-12-05 12:56:01 */
 
 #include Salus_for_Hubitat.SalusCommon
 
 // =============================================================================
-// Build/Release Version - Updated per commit by build script
+// Build/Release Version - Expanded by Git keyword filter on checkout
 // =============================================================================
 @Field static final String SALUSTHERMOSTATCTRL_COMPONENT_NAME = "Salus_Thermostat_Controller app"
 @Field static final String SALUSTHERMOSTATCTRL_COMPONENT_VERSION = "0.1.0"
-@Field static final String SALUSTHERMOSTATCTRL_BUILD_VERSION = "Salus_Thermostat_Controller app version ${SALUSTHERMOSTATCTRL_COMPONENT_VERSION}-build.\$NextCommitNum\$"
-@Field static final String SALUSTHERMOSTATCTRL_BUILD_COMMIT = "\$NextCommitNum\$"
+@Field static final String SALUSTHERMOSTATCTRL_BUILD_VERSION = "Salus_Thermostat_Controller app version ${SALUSTHERMOSTATCTRL_COMPONENT_VERSION}-build.\$Id\$"
+@Field static final String SALUSTHERMOSTATCTRL_BUILD_COMMIT = "\$Id\$"
 @Field static final String SALUSTHERMOSTATCTRL_BUILD_DATE = "\$Date\$"
 
 definition (
