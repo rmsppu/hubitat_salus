@@ -30,8 +30,8 @@
  *  - Test: Send on/off command from Hubitat dashboard - should log warning but not change state
  */
 
-/* Id: 9ede79f */
-/* Date: 2026-12-05 13:07:00 */
+/* Id: 6e2d00f */
+/* Date: 2026-12-05 13:14:34 */
 
 #include Salus_for_Hubitat.SalusCommon
 
@@ -42,7 +42,7 @@
 // PACKAGE_VERSION: Increment on ANY git push (overall release version)
 @Field static final String SALUSSWITCH_COMPONENT_NAME = "Salus_Switch driver"
 @Field static final String SALUSSWITCH_COMPONENT_VERSION = "0.1.0"
-@Field static final String SALUSSWITCH_PACKAGE_VERSION = "0.1.0"
+@Field static final String SALUSSWITCH_PACKAGE_VERSION = "0.1.1"
 @Field static final String SALUSSWITCH_BUILD_VERSION = "Salus_Switch driver version ${SALUSSWITCH_COMPONENT_VERSION} (package ${SALUSSWITCH_PACKAGE_VERSION})"
 
 metadata {
