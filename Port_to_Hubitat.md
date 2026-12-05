@@ -1,6 +1,6 @@
-/* Id: 9ede79f */
-/* Date: 2026-12-05 13:07:00 */
-/* Commit: 324 */
+/* Id: 470bdc0 */
+/* Date: 2026-12-05 13:12:07 */
+/* Commit: 325 */
 
 # Overview the hubitat_salus project
 
@@ -103,6 +103,57 @@ The overall release version MUST change with EVERY GitHub push:
 - This release version represents the complete integration state at that commit
 - All component BUILD_VERSION fields will reflect the package version
 
+### Manual Version Update Procedure (MUST BE FOLLOWED)
+
+The version numbers are string literals maintained manually. The process is:
+
+#### 1. Edit Source Code Files
+Make changes to the .groovy file(s) as needed for the feature/fix.
+
+#### 2. Increment Per-Component Version (Before Each Commit)
+**For EACH source file that was modified:**
+- Edit the file and increment `COMPONENT_VERSION` (e.g., `0.1.0` → `0.1.1`)
+- Do NOT change `PACKAGE_VERSION` at this stage
+- Save the file
+- Commit the changes with a descriptive message
+
+Example:
+```groovy
+// Before:
+@Field static final String SALUSGATEWAY_COMPONENT_VERSION = "0.1.0"
+// After:
+@Field static final String SALUSGATEWAY_COMPONENT_VERSION = "0.1.1"
+```
+
+#### 3. Test, Revise, Repeat
+- Test the changes on Hubitat
+- If more changes needed, repeat steps 1-2 (incrementing COMPONENT_VERSION again for any file changed)
+- Each commit should have incremented COMPONENT_VERSION for modified files
+
+#### 4. Increment Package Version (Before Git Push)
+**When ready to push to GitHub:**
+- Edit ALL 8 Groovy files and increment `PACKAGE_VERSION` (e.g., `0.1.0` → `0.1.1`)
+- Do NOT change `COMPONENT_VERSION` in this step
+- This should be the ONLY change from the previous commit
+- Commit with message like: "Kilo -- Nemotron 3 Ultra: Bump package version to 0.1.1"
+- Push to GitHub
+
+Example for all files:
+```groovy
+// Before:
+@Field static final String SALUSCOMMON_PACKAGE_VERSION = "0.1.0"
+// After:
+@Field static final String SALUSCOMMON_PACKAGE_VERSION = "0.1.1"
+```
+
+#### 5. Version Format
+Use semantic versioning: `MAJOR.MINOR.PATCH`
+- MAJOR: Breaking changes
+- MINOR: New features, backwards compatible
+- PATCH: Bug fixes
+
+For component versions, typically only PATCH increments per commit. For package version, increment MINOR for feature releases, PATCH for hotfixes.
+
 ### Implementation
 Each .groovy file must include:
 ```groovy
@@ -122,15 +173,26 @@ And log on install/update:
 log.info "${BUILD_VERSION} installed"
 ```
 
+### Current Files Requiring Version Updates
+The following 8 files must have version numbers maintained:
+1. `libs/SalusCommon.groovy`
+2. `apps/SalusGatewayConnector.groovy`
+3. `apps/SalusThermostatController.groovy`
+4. `apps/SalusSwitchController.groovy`
+5. `drivers/SalusThermostat.groovy`
+6. `drivers/SalusSwitch.groovy`
+7. `GatewayCommunicatorLib.groovy`
+8. `HubitatShimLib.groovy`
+
 ---
 
 ## Embedded keywords for Github expansion
 Each file MUST include the following comments verbatim near the top of the file:
 
-	/* Id: 9ede79f */
-	/* Date: 2026-12-05 13:07:00 */
+	/* Id: 470bdc0 */
+	/* Date: 2026-12-05 13:12:07 */
 
-If missing, those must be added. The keywords (9ede79f, etc) must not be expanded or replaced or changed in any way
+If missing, those must be added. The keywords (470bdc0, etc) must not be expanded or replaced or changed in any way
 
 ## Revision Control Commit Messages
 All github commit messages MUST start with the name of the IDE, AI model, and agent, with version numbers. For example:
