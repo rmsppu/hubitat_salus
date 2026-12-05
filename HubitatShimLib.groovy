@@ -1,6 +1,5 @@
-/* Id: 51df78a */
-/* Date: 2026-12-05 12:50:12 */
-/* Commit: 322 */
+/* Id: 7bdf03f */
+/* Date: 2026-12-05 12:56:01 */
 
 /**
  * HubitatShim.groovy - Hubitat API Shim for Standalone Execution
@@ -19,12 +18,12 @@
  */
 
 // =============================================================================
-// Build/Release Version - Updated per commit by build script
+// Build/Release Version - Expanded by Git keyword filter on checkout
 // =============================================================================
 @Field static final String HUBITATSHIM_COMPONENT_NAME = "Hubitat_Shim library"
 @Field static final String HUBITATSHIM_COMPONENT_VERSION = "0.1.0"
-@Field static final String HUBITATSHIM_BUILD_VERSION = "Hubitat_Shim library version ${HUBITATSHIM_COMPONENT_VERSION}-build.\$NextCommitNum\$"
-@Field static final String HUBITATSHIM_BUILD_COMMIT = "\$NextCommitNum\$"
+@Field static final String HUBITATSHIM_BUILD_VERSION = "Hubitat_Shim library version ${HUBITATSHIM_COMPONENT_VERSION}-build.\$Id\$"
+@Field static final String HUBITATSHIM_BUILD_COMMIT = "\$Id\$"
 @Field static final String HUBITATSHIM_BUILD_DATE = "\$Date\$"
 
 @Grapes([
