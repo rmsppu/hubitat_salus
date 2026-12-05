@@ -9,13 +9,22 @@
  *  - CoCoHue - Hue Bridge Integration
  */
 
-/* Id: 8ef2ffc */
-/* Date: 2026-12-04 01:14:18 */
-/* Commit: 318 */
+/* Id: 9101b6f */
+/* Date: 2026-12-04 01:30:47 */
+/* Commit: 321 */
 
 #include Salus_for_Hubitat.SalusCommon
 
 import groovy.json.JsonSlurper
+
+// =============================================================================
+// Build/Release Version - Updated per commit by build script
+// =============================================================================
+@Field static final String COMPONENT_NAME = "Salus_Gateway_Connector app"
+@Field static final String COMPONENT_VERSION = "0.1.0"
+@Field static final String BUILD_VERSION = "Salus_Gateway_Connector app version ${COMPONENT_VERSION}-build.\$NextCommitNum\$"
+@Field static final String BUILD_COMMIT = "\$NextCommitNum\$"
+@Field static final String BUILD_DATE = "\$Date\$"
 
 @Field static final Integer POLL_INTERVAL_MINUTES = 5
 @Field static final Integer MAX_COMMAND_RETRIES = 3
@@ -27,7 +36,8 @@ definition (
     author: "rmsppu@github.com",
     description: "Connects to Salus Universal Gateway to manage thermostats and relay zones",
     category: "Convenience",
-    menu: "Integrations"
+    menu: "Integrations",
+    version: "0.1.0"
 )
 
 preferences {
@@ -35,10 +45,12 @@ preferences {
 }
 
 void installed() {
+    log.info "Salus Gateway Connector v${BUILD_VERSION} (commit: ${BUILD_COMMIT}, date: ${BUILD_DATE}) installed"
     initialize()
 }
 
 void updated() {
+    log.info "Salus Gateway Connector v${BUILD_VERSION} (commit: ${BUILD_COMMIT}, date: ${BUILD_DATE}) updated"
     if (settings.resetConnection) {
         log.info "Manual connection reset requested - resetting failed attempt counter"
         state.failedConnectionAttempts = 0

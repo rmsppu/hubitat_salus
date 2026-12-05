@@ -8,7 +8,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- **Created `local2gateway` executable** - Standalone CLI tool for testing Salus gateway communication from Linux (Groovy) without Hubitat
+- **Per-component version numbering** - Each Groovy source file (apps, drivers, libraries) now has individual version tracking:
+  - Component name and version (`COMPONENT_NAME`, `COMPONENT_VERSION`) - only changes when that specific file is modified
+  - Build version (`BUILD_VERSION`) - includes component name, version, and commit number via `321` keyword expansion
+  - Full version logging in `installed()`/`updated()`/`deleted()` methods showing component name, version, commit, and date
+  - Format: `Salus_Gateway_Connector app version 0.1.0-build.123 (commit: 123, date: 2026-12-05)`
+- **Overall release version per GitHub push** - Build script/CI pipeline must increment release version tag (e.g., `v0.1.1`, `v0.1.2`) on every push
+- **Updated `Port_to_Hubitat.md`** with comprehensive version numbering requirements documentation
+- **Version fields in all 8 Groovy files**: SalusCommon.groovy, SalusGatewayConnector.groovy, SalusThermostatController.groovy, SalusSwitchController.groovy, SalusThermostat.groovy, SalusSwitch.groovy, GatewayCommunicatorLib.groovy, HubitatShimLib.groovy
+
+### Changed
+- All `installed()`/`updated()`/`deleted()` methods now log full component version strings for visibility in Hubitat web GUI and logs
+- `definition` and `library` blocks now include explicit `version` field
   - Implements Hubitat API shim (`HubitatShimLib.groovy`) with synchronous HTTP, logging, state, settings, scheduling no-ops
   - Implements gateway communication logic (`GatewayCommunicatorLib.groovy`) using SalusCommon encryption by reference
   - Supports commands: `test-ip`, `test-euid`, `list`, `info`, `settemp`, `off`, `on`, `preset`, `lock`

@@ -1,6 +1,6 @@
-/* Id: 79af14a */
-/* Date: 2026-12-02 19:47:26 */
-/* Commit: 265 */
+/* Id: 9101b6f */
+/* Date: 2026-12-04 01:30:47 */
+/* Commit: 321 */
 
 /**
  * GatewayCommunicator.groovy - Core Salus Gateway Communication Logic
@@ -11,6 +11,15 @@
  * This class accepts encryption functions as constructor parameters to use
  * SalusCommon.groovy by reference without copying its code.
  */
+
+// =============================================================================
+// Build/Release Version - Updated per commit by build script
+// =============================================================================
+@Field static final String COMPONENT_NAME = "Gateway_Communicator library"
+@Field static final String COMPONENT_VERSION = "0.1.0"
+@Field static final String BUILD_VERSION = "Gateway_Communicator library version ${COMPONENT_VERSION}-build.\$NextCommitNum\$"
+@Field static final String BUILD_COMMIT = "\$NextCommitNum\$"
+@Field static final String BUILD_DATE = "\$Date\$"
 
 import groovy.json.JsonSlurper
 
