@@ -7,20 +7,20 @@
  *  This child app is created and managed by the SalusGatewayConnector parent app.
  */
 
-/* Id: 9101b6f */
-/* Date: 2026-12-04 01:30:47 */
-/* Commit: 321 */
+/* Id: 51df78a */
+/* Date: 2026-12-05 12:50:12 */
+/* Commit: 322 */
 
 #include Salus_for_Hubitat.SalusCommon
 
 // =============================================================================
 // Build/Release Version - Updated per commit by build script
 // =============================================================================
-@Field static final String COMPONENT_NAME = "Salus_Thermostat_Controller app"
-@Field static final String COMPONENT_VERSION = "0.1.0"
-@Field static final String BUILD_VERSION = "Salus_Thermostat_Controller app version ${COMPONENT_VERSION}-build.\$NextCommitNum\$"
-@Field static final String BUILD_COMMIT = "\$NextCommitNum\$"
-@Field static final String BUILD_DATE = "\$Date\$"
+@Field static final String SALUSTHERMOSTATCTRL_COMPONENT_NAME = "Salus_Thermostat_Controller app"
+@Field static final String SALUSTHERMOSTATCTRL_COMPONENT_VERSION = "0.1.0"
+@Field static final String SALUSTHERMOSTATCTRL_BUILD_VERSION = "Salus_Thermostat_Controller app version ${SALUSTHERMOSTATCTRL_COMPONENT_VERSION}-build.\$NextCommitNum\$"
+@Field static final String SALUSTHERMOSTATCTRL_BUILD_COMMIT = "\$NextCommitNum\$"
+@Field static final String SALUSTHERMOSTATCTRL_BUILD_DATE = "\$Date\$"
 
 definition (
     name: "Salus Thermostat Controller",
@@ -36,12 +36,12 @@ preferences {
 }
 
 void installed() {
-    log.info "Salus Thermostat Controller v${BUILD_VERSION} (commit: ${BUILD_COMMIT}, date: ${BUILD_DATE}) installed"
+    log.info "${SALUSTHERMOSTATCTRL_BUILD_VERSION} (commit: ${SALUSTHERMOSTATCTRL_BUILD_COMMIT}, date: ${SALUSTHERMOSTATCTRL_BUILD_DATE}) installed"
     initialize()
 }
 
 void updated() {
-    log.info "Salus Thermostat Controller v${BUILD_VERSION} (commit: ${BUILD_COMMIT}, date: ${BUILD_DATE}) updated"
+    log.info "${SALUSTHERMOSTATCTRL_BUILD_VERSION} (commit: ${SALUSTHERMOSTATCTRL_BUILD_COMMIT}, date: ${SALUSTHERMOSTATCTRL_BUILD_DATE}) updated"
     // Handle debug logging settings
     if (settings.enableDebug) {
         if (settings.enablePersistentDebug) {

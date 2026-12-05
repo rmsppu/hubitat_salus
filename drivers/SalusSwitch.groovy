@@ -30,20 +30,20 @@
  *  - Test: Send on/off command from Hubitat dashboard - should log warning but not change state
  */
 
-/* Id: 9101b6f */
-/* Date: 2026-12-04 01:30:47 */
-/* Commit: 321 */
+/* Id: 51df78a */
+/* Date: 2026-12-05 12:50:12 */
+/* Commit: 322 */
 
 #include Salus_for_Hubitat.SalusCommon
 
 // =============================================================================
 // Build/Release Version - Updated per commit by build script
 // =============================================================================
-@Field static final String COMPONENT_NAME = "Salus_Switch driver"
-@Field static final String COMPONENT_VERSION = "0.1.0"
-@Field static final String BUILD_VERSION = "Salus_Switch driver version ${COMPONENT_VERSION}-build.\$NextCommitNum\$"
-@Field static final String BUILD_COMMIT = "\$NextCommitNum\$"
-@Field static final String BUILD_DATE = "\$Date\$"
+@Field static final String SALUSSWITCH_COMPONENT_NAME = "Salus_Switch driver"
+@Field static final String SALUSSWITCH_COMPONENT_VERSION = "0.1.0"
+@Field static final String SALUSSWITCH_BUILD_VERSION = "Salus_Switch driver version ${SALUSSWITCH_COMPONENT_VERSION}-build.\$NextCommitNum\$"
+@Field static final String SALUSSWITCH_BUILD_COMMIT = "\$NextCommitNum\$"
+@Field static final String SALUSSWITCH_BUILD_DATE = "\$Date\$"
 
 metadata {
     definition(name: "Salus Switch (Status Only)", namespace: "Salus_for_Hubitat", author: "rmsppu@github.com", importUrl: "https://raw.githubusercontent.com/rmsppu/hubitat_salus/main/drivers/SalusSwitch.groovy", version: "0.1.0") {
@@ -75,17 +75,17 @@ metadata {
 }
 
 def installed() {
-    log.info "Salus Switch Driver v${BUILD_VERSION} (commit: ${BUILD_COMMIT}, date: ${BUILD_DATE}) installed"
+    log.info "${SALUSSWITCH_BUILD_VERSION} (commit: ${SALUSSWITCH_BUILD_COMMIT}, date: ${SALUSSWITCH_BUILD_DATE}) installed"
     initialize()
 }
 
 def updated() {
-    log.info "Salus Switch Driver v${BUILD_VERSION} (commit: ${BUILD_COMMIT}, date: ${BUILD_DATE}) updated"
+    log.info "${SALUSSWITCH_BUILD_VERSION} (commit: ${SALUSSWITCH_BUILD_COMMIT}, date: ${SALUSSWITCH_BUILD_DATE}) updated"
     initialize()
 }
 
 def deleted() {
-    log.info "Salus Switch Driver v${BUILD_VERSION} (commit: ${BUILD_COMMIT}, date: ${BUILD_DATE}) deleted"
+    log.info "${SALUSSWITCH_BUILD_VERSION} (commit: ${SALUSSWITCH_BUILD_COMMIT}, date: ${SALUSSWITCH_BUILD_DATE}) deleted"
     cleanup()
 }
 

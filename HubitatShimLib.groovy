@@ -1,6 +1,6 @@
-/* Id: 9101b6f */
-/* Date: 2026-12-04 01:30:47 */
-/* Commit: 321 */
+/* Id: 51df78a */
+/* Date: 2026-12-05 12:50:12 */
+/* Commit: 322 */
 
 /**
  * HubitatShim.groovy - Hubitat API Shim for Standalone Execution
@@ -21,11 +21,11 @@
 // =============================================================================
 // Build/Release Version - Updated per commit by build script
 // =============================================================================
-@Field static final String COMPONENT_NAME = "Hubitat_Shim library"
-@Field static final String COMPONENT_VERSION = "0.1.0"
-@Field static final String BUILD_VERSION = "Hubitat_Shim library version ${COMPONENT_VERSION}-build.\$NextCommitNum\$"
-@Field static final String BUILD_COMMIT = "\$NextCommitNum\$"
-@Field static final String BUILD_DATE = "\$Date\$"
+@Field static final String HUBITATSHIM_COMPONENT_NAME = "Hubitat_Shim library"
+@Field static final String HUBITATSHIM_COMPONENT_VERSION = "0.1.0"
+@Field static final String HUBITATSHIM_BUILD_VERSION = "Hubitat_Shim library version ${HUBITATSHIM_COMPONENT_VERSION}-build.\$NextCommitNum\$"
+@Field static final String HUBITATSHIM_BUILD_COMMIT = "\$NextCommitNum\$"
+@Field static final String HUBITATSHIM_BUILD_DATE = "\$Date\$"
 
 @Grapes([
     @Grab(group='org.apache.httpcomponents', module='httpclient', version='4.5.14'),
