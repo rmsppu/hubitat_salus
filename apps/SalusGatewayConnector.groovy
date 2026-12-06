@@ -9,10 +9,10 @@
  *  - CoCoHue - Hue Bridge Integration
  */
 
-/* Id: 34132c8 */
-/* Date: 2026-12-05 20:26:46 */
+/* Id: 8bd7ec3 */
+/* Date: 2026-12-05 20:28:39 */
 
-#include Salus_for_Hubitat.SalusCommon
+// #include Salus_for_Hubitat.SalusCommon
 
 import groovy.json.JsonSlurper
 
@@ -41,7 +41,7 @@ definition (
     category: "Convenience",
     menu: "Integrations",
     version: "0.1.2",
-    appVersion: "0.1.1"
+    appVersion: "0.1.2"
 )
 
 preferences {
@@ -357,9 +357,9 @@ Boolean isConfigured() {
                // Show IP test result immediately below button
                if (state.testConnectionResult) {
                    if (state.testConnectionResult.success) {
-                       paragraph "✅ IP connectivity test successful"
+                        paragraph "IP connectivity test successful"
                    } else {
-                       paragraph "❌ IP connectivity test failed: ${state.testConnectionResult.message} [${state.testConnectionResult.failureLayer ?: 'unknown'}]"
+                        paragraph "IP connectivity test failed: ${state.testConnectionResult.message} [${state.testConnectionResult.failureLayer ?: 'unknown'}]"
                    }
                }
            }
@@ -374,9 +374,9 @@ Boolean isConfigured() {
                // Show EUID test result immediately below button
                if (state.euidTestResult) {
                    if (state.euidTestResult.success) {
-                       paragraph "✅ EUID test successful"
+                        paragraph "EUID test successful"
                    } else {
-                       paragraph "❌ EUID test failed: ${state.euidTestResult.message} [${state.euidTestResult.failureLayer ?: 'unknown'}]"
+                        paragraph "EUID test failed: ${state.euidTestResult.message} [${state.euidTestResult.failureLayer ?: 'unknown'}]"
                    }
                }
            }
@@ -402,7 +402,7 @@ Boolean isConfigured() {
                      description: "Enable enhanced debug logging for gateway communication, encryption, and device state updates (auto-disables after 30 minutes)", 
                      defaultValue: false
                if (settings?.enableDebug) {
-                   paragraph "⚠️ Warning: Persistent debug logging generates significant log activity and may affect Hubitat performance."
+                    paragraph "Warning: Persistent debug logging generates significant log activity and may affect Hubitat performance."
                    input "enablePersistentDebug", "bool", title: "Enable Persistent Debug Logging", 
                          description: "Keep debug logging enabled permanently (does not auto-disable after 30 minutes)", 
                          defaultValue: false

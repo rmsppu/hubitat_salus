@@ -11,8 +11,8 @@
 *  - Kasa Hubitat Integration
 */ 
 
-/* Id: 34132c8 */
-/* Date: 2026-12-05 20:26:46 */
+/* Id: 8bd7ec3 */
+/* Date: 2026-12-05 20:28:39 */
 
 import groovy.transform.Field
 import java.security.MessageDigest
@@ -46,9 +46,9 @@ library (
 // =============================================================================
 // Salus Device Models
 // =============================================================================
-@Field @Field static final String MODEL_AWRT10RF = "AWRT10RF"
-@Field @Field static final String MODEL_AS20WRF = "AS20WRF"
-@Field @Field static final String MODEL_AKL04P = "AKL04P"
+@Field static final String MODEL_AWRT10RF = "AWRT10RF"
+@Field static final String MODEL_AS20WRF = "AS20WRF"
+@Field static final String MODEL_AKL04P = "AKL04P"
 
 // =============================================================================
 // Salus Device Types

@@ -27,20 +27,22 @@
  *  - Test: Change thermostat mode via Hubitat dashboard, verify state updates
  */
 
-/* Id: 34132c8 */
-/* Date: 2026-12-05 20:26:46 */
+/* Id: 8bd7ec3 */
+/* Date: 2026-12-05 20:28:39 */
 
-#include Salus_for_Hubitat.SalusCommon
+// #include Salus_for_Hubitat.SalusCommon
+
+import groovy.transform.Field
 
 // =============================================================================
 // Version Numbers - Maintained manually or by release script
 // =============================================================================
 // COMPONENT_VERSION: Increment when THIS FILE changes (per-source-code version)
 // PACKAGE_VERSION: Increment on ANY git push (overall release version)
-@Field static final String SALUSTHERMOSTAT_COMPONENT_NAME = "Salus_Thermostat driver"
-@Field static final String SALUSTHERMOSTAT_COMPONENT_VERSION = "0.1.2"
-@Field static final String SALUSTHERMOSTAT_PACKAGE_VERSION = "0.1.2"
-@Field static final String SALUSTHERMOSTAT_BUILD_VERSION = "Salus_Thermostat driver version ${SALUSTHERMOSTAT_COMPONENT_VERSION} (package ${SALUSTHERMOSTAT_PACKAGE_VERSION})"
+final String SALUSTHERMOSTAT_COMPONENT_NAME = "Salus_Thermostat driver"
+final String SALUSTHERMOSTAT_COMPONENT_VERSION = "0.1.2"
+final String SALUSTHERMOSTAT_PACKAGE_VERSION = "0.1.2"
+final String SALUSTHERMOSTAT_BUILD_VERSION = "Salus_Thermostat driver version ${SALUSTHERMOSTAT_COMPONENT_VERSION} (package ${SALUSTHERMOSTAT_PACKAGE_VERSION})"
 
 // For hubitat-deploy version parsing
 def appVersion() { return "0.1.2" }

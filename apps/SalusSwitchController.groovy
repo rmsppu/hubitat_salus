@@ -7,10 +7,10 @@
  *  This child app is created and managed by the SalusGatewayConnector parent app.
  */
 
-/* Id: 34132c8 */
-/* Date: 2026-12-05 20:26:46 */
+/* Id: 8bd7ec3 */
+/* Date: 2026-12-05 20:28:39 */
 
-#include Salus_for_Hubitat.SalusCommon
+// #include Salus_for_Hubitat.SalusCommon
 
 // =============================================================================
 // Version Numbers - Maintained manually or by release script
