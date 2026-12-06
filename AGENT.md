@@ -4,6 +4,64 @@ This document provides comprehensive guidance for AI agents working on the Salus
 
 ---
 
+## 🚨 SECURITY: SECRETS HANDLING - CRITICAL RULES
+
+### NEVER Include Secrets in Any Persistent Location
+
+**The following are STRICTLY PROHIBITED from being written to any file, commit, documentation, or persistent storage:**
+
+| Secret Type | Examples | Correct Handling |
+|-------------|----------|------------------|
+| **EUID (End User ID)** | 16-character hex string (e.g., `aaaaaaaaaaaaaaaa`) | Use placeholder: `YOUR_EUID_HERE` |
+| **API Keys / Tokens** | GitHub PAT, Hubitat access tokens | Environment variables only |
+| **Passwords** | Hubitat admin password, WiFi credentials | Environment variables / secret manager |
+| **Private Keys** | SSH keys, TLS certificates | Never in repo; use secure key management |
+| **Device Identifiers** | MAC addresses, serial numbers, EUIDs | Placeholders in docs; runtime config only |
+
+### Specific Rules for This Project
+
+1. **EUID Handling**: The Salus gateway EUID (`YOUR_EUID_HERE`) is a sensitive device identifier. It must NEVER appear in:
+   - Source code (`.groovy`, `.js`, `.py`, etc.)
+   - Documentation (`.md`, `.txt`, `.rst`)
+   - Configuration files (`.json`, `.yaml`, `.toml`)
+   - Commit messages
+   - Git history (use `git filter-repo` if accidentally committed)
+   - Chat logs or AI conversation history
+   - Test output files
+   - CI/CD logs
+
+2. **Placeholder Convention**: Always use `YOUR_EUID_HERE` (uppercase, underscores) as the placeholder in:
+   - Example commands in documentation
+   - Test scripts
+   - Configuration templates
+   - README files
+
+3. **Runtime Configuration**: EUID and other secrets must be provided at runtime via:
+   - Hubitat app settings (secure input fields)
+   - Environment variables
+   - User input during app configuration
+   - Never hardcoded
+
+4. **Git History Hygiene**: If any secret is accidentally committed:
+   - IMMEDIATELY run `git filter-repo --replace-text replacements.txt --force`
+   - Force push rewritten history: `git push origin main --force`
+   - Rotate the compromised secret if possible
+   - Document the incident
+
+5. **Local Testing**: When testing with `local2gateway.groovy`:
+   - Pass EUID via `--euid` command-line argument
+   - Never hardcode in the script
+   - Use `.env` files (gitignored) for local development
+
+### Enforcement
+
+- **Pre-commit hooks** should scan for patterns matching EUID format (16 hex chars)
+- **CI/CD pipelines** must fail if secrets detected
+- **Code reviews** must verify no secrets in changes
+- **Documentation reviews** must check for placeholder usage
+
+---
+
 ## 1. External References - Hubitat Developer Documentation
 
 ### Official Documentation
