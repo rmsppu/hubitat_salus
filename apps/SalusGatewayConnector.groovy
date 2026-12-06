@@ -3,8 +3,8 @@
  * Connects to Salus Universal Gateway and manages child devices
  */
 
- /* Id: c010aac */
- /* Date: 2026-12-06 15:53:38 */
+ /* Id: 4bef8ed */
+ /* Date: 2026-12-06 17:59:56 */
 
 import groovy.json.JsonSlurper
 import groovy.transform.Field
@@ -119,7 +119,7 @@ void updated() {
         state.debugEnabled = false
         unschedule("disableDebugLogging")
     }
-    if (settings.gatewayIP && settings.euidToken) {
+    if (settings.gatewayIP?.trim() && settings.euidToken?.trim()) {
         runAutoConnectivityTests()
         return
     }
@@ -371,19 +371,22 @@ def pageMain() {
      log.debug "IP result: ${r}"
      state.testConnectionResult = r
      runIn(1, "refreshPage")
-     if (r.success && settings.euidToken) { log.info "IP OK, auto EUID test"; testEuidCommunication(settings.gatewayIP, settings.euidToken) }
+      if (r.success && settings.euidToken?.trim()) { log.info "IP OK, auto EUID test"; testEuidCommunication(settings.gatewayIP, settings.euidToken) }
  }
 
- void testEuidCommunication(String ip, String euid) {
-     if (!euid?.matches(/^[0-9A-Fa-f]{16}$/)) { state.euidTestResult = [success:false, message:"Invalid EUID"]; return }
-     String rb = '{"requestAttr":"readall"}'
-     byte[] enc = encryptPayload(rb, euid)
-     def p = [uri:"http://${ip}:80/deviceid/read", contentType:"text/css", body:enc, headers:["content-type":"application/json"], timeout:state.httpTimeout, textParser:false]
-     try { httpPost(p) { response -> euidTestResponseHandler(response) } } catch(e) { log.error "httpPost error: ${e}"; throw e }
- }
+  void testEuidCommunication(String ip, String euid) {
+      if (!euid?.matches(/^[0-9A-Fa-f]{16}$/)) { state.euidTestResult = [success:false, message:"Invalid EUID"]; return }
+      log.debug "testEuidCommunication: EUID first2=${euid[0..1]}, last2=${euid[-2..-1]}"
+      String rb = '{"requestAttr":"readall"}'
+      byte[] enc = encryptPayload(rb, euid)
+      def p = [uri:"http://${ip}:80/deviceid/read", contentType:"text/css", body:enc, headers:["content-type":"application/json"], timeout:state.httpTimeout, textParser:false]
+      try { 
+          httpPost(p) { response -> euidTestResponseHandler(response, euid) } 
+      } catch(e) { log.error "httpPost error: ${e}"; throw e }
+  }
 
- void euidTestResponseHandler(response) {
-     log.debug "EUID test: ${response.status}"
+  void euidTestResponseHandler(response, String euid) {
+      log.debug "euidTestResponseHandler: EUID first2=${euid[0..1]}, last2=${euid[-2..-1]}"
      Map r
      if (response.data instanceof String) log.debug "Data (String): ${response.data.substring(0, Math.min(200, response.data.length()))}"
      else if (response.data instanceof byte[]) log.debug "Data (bytes): ${response.data[0..Math.min(99, response.data.length-1)].collect{String.format('%02x',it)}.join(' ')}"
