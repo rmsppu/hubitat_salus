@@ -1,5 +1,5 @@
-/* Id: 6e2d00f */
-/* Date: 2026-12-05 13:14:34 */
+/* Id: ab7aae2 */
+/* Date: 2026-12-05 19:50:38 */
 
 /**
  * HubitatShim.groovy - Hubitat API Shim for Standalone Execution
@@ -23,9 +23,12 @@
 // COMPONENT_VERSION: Increment when THIS FILE changes (per-source-code version)
 // PACKAGE_VERSION: Increment on ANY git push (overall release version)
 @Field static final String HUBITATSHIM_COMPONENT_NAME = "Hubitat_Shim library"
-@Field static final String HUBITATSHIM_COMPONENT_VERSION = "0.1.0"
+@Field static final String HUBITATSHIM_COMPONENT_VERSION = "0.1.1"
 @Field static final String HUBITATSHIM_PACKAGE_VERSION = "0.1.1"
 @Field static final String HUBITATSHIM_BUILD_VERSION = "Hubitat_Shim library version ${HUBITATSHIM_COMPONENT_VERSION} (package ${HUBITATSHIM_PACKAGE_VERSION})"
+
+// For hubitat-deploy version parsing
+def appVersion() { return "0.1.1" }
 
 @Grapes([
     @Grab(group='org.apache.httpcomponents', module='httpclient', version='4.5.14'),

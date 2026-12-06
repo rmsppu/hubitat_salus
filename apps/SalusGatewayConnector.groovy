@@ -9,8 +9,8 @@
  *  - CoCoHue - Hue Bridge Integration
  */
 
-/* Id: 6e2d00f */
-/* Date: 2026-12-05 13:14:34 */
+/* Id: ab7aae2 */
+/* Date: 2026-12-05 19:50:38 */
 
 #include Salus_for_Hubitat.SalusCommon
 
@@ -22,9 +22,12 @@ import groovy.json.JsonSlurper
 // COMPONENT_VERSION: Increment when THIS FILE changes (per-source-code version)
 // PACKAGE_VERSION: Increment on ANY git push (overall release version)
 @Field static final String SALUSGATEWAY_COMPONENT_NAME = "Salus_Gateway_Connector app"
-@Field static final String SALUSGATEWAY_COMPONENT_VERSION = "0.1.0"
+@Field static final String SALUSGATEWAY_COMPONENT_VERSION = "0.1.1"
 @Field static final String SALUSGATEWAY_PACKAGE_VERSION = "0.1.1"
 @Field static final String SALUSGATEWAY_BUILD_VERSION = "Salus_Gateway_Connector app version ${SALUSGATEWAY_COMPONENT_VERSION} (package ${SALUSGATEWAY_PACKAGE_VERSION})"
+
+// For hubitat-deploy version parsing
+def appVersion() { return "0.1.1" }
 
 @Field static final Integer POLL_INTERVAL_MINUTES = 5
 @Field static final Integer MAX_COMMAND_RETRIES = 3
@@ -37,7 +40,8 @@ definition (
     description: "Connects to Salus Universal Gateway to manage thermostats and relay zones",
     category: "Convenience",
     menu: "Integrations",
-    version: "0.1.0"
+    version: "0.1.1",
+    appVersion: "0.1.1"
 )
 
 preferences {
