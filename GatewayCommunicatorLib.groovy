@@ -1,5 +1,5 @@
-/* Id: 34132c8 */
-/* Date: 2026-12-05 20:26:46 */
+/* Id: 2e2922d */
+/* Date: 2026-12-05 21:35:14 */
 
 /**
  * GatewayCommunicator.groovy - Core Salus Gateway Communication Logic
@@ -17,14 +17,15 @@
 // COMPONENT_VERSION: Increment when THIS FILE changes (per-source-code version)
 // PACKAGE_VERSION: Increment on ANY git push (overall release version)
 @Field static final String GATEWAYCOMM_COMPONENT_NAME = "Gateway_Communicator library"
-@Field static final String GATEWAYCOMM_COMPONENT_VERSION = "0.1.2"
-@Field static final String GATEWAYCOMM_PACKAGE_VERSION = "0.1.2"
+@Field static final String GATEWAYCOMM_COMPONENT_VERSION = "0.1.4"
+@Field static final String GATEWAYCOMM_PACKAGE_VERSION = "0.1.4"
 @Field static final String GATEWAYCOMM_BUILD_VERSION = "Gateway_Communicator library version ${GATEWAYCOMM_COMPONENT_VERSION} (package ${GATEWAYCOMM_PACKAGE_VERSION})"
 
 // For hubitat-deploy version parsing
-def appVersion() { return "0.1.2" }
+def appVersion() { return "0.1.4" }
 
 import groovy.json.JsonSlurper
+import groovy.transform.Field
 
 class GatewayCommunicator {
     final HubitatShim shim

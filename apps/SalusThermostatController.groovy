@@ -7,23 +7,37 @@
  *  This child app is created and managed by the SalusGatewayConnector parent app.
  */
 
-/* Id: 8bd7ec3 */
-/* Date: 2026-12-05 20:28:39 */
+ /* Id: 2e2922d */
+ /* Date: 2026-12-05 21:35:14 */
 
-// #include Salus_for_Hubitat.SalusCommon
+ // Library functions inlined due to Hubitat library bug
+ import groovy.transform.Field
 
-// =============================================================================
-// Version Numbers - Maintained manually or by release script
-// =============================================================================
-// COMPONENT_VERSION: Increment when THIS FILE changes (per-source-code version)
-// PACKAGE_VERSION: Increment on ANY git push (overall release version)
-@Field static final String SALUSTHERMOSTATCTRL_COMPONENT_NAME = "Salus_Thermostat_Controller app"
-@Field static final String SALUSTHERMOSTATCTRL_COMPONENT_VERSION = "0.1.2"
-@Field static final String SALUSTHERMOSTATCTRL_PACKAGE_VERSION = "0.1.2"
+ // =============================================================================
+ // Thermostat Constants (radiator heating only)
+ // =============================================================================
+ @Field static final List<String> THERMOSTAT_PRESETS = [
+     "follow_schedule",
+     "permanent_hold",
+     "temporary_hold",
+     "standby",
+     "away"
+ ]
+
+ @Field static final List<String> THERMOSTAT_MODES = ["off", "heat"]
+ @Field static final List<String> THERMOSTAT_FAN_MODES = ["auto"]
+
+ // =============================================================================
+ // Version Numbers - Maintained manually or by release script
+ // =============================================================================
+ // COMPONENT_VERSION: Increment when THIS FILE changes (per-source-code version)
+ // PACKAGE_VERSION: Increment on ANY git push (overall release version)
+ @Field static final String SALUSTHERMOSTATCTRL_COMPONENT_NAME = "Salus_Thermostat_Controller app"
+@Field static final String SALUSTHERMOSTATCTRL_COMPONENT_VERSION = "0.1.4"
+@Field static final String SALUSTHERMOSTATCTRL_PACKAGE_VERSION = "0.1.4"
 @Field static final String SALUSTHERMOSTATCTRL_BUILD_VERSION = "Salus_Thermostat_Controller app version ${SALUSTHERMOSTATCTRL_COMPONENT_VERSION} (package ${SALUSTHERMOSTATCTRL_PACKAGE_VERSION})"
 
-// For hubitat-deploy version parsing
-def appVersion() { return "0.1.2" }
+def appVersion() { return "0.1.4" }
 
 definition (
     name: "Salus Thermostat Controller",
@@ -31,8 +45,9 @@ definition (
     author: "rmsppu@github.com",
     description: "Controls a Salus thermostat and creates a virtual thermostat device",
     category: "Convenience",
-    version: "0.1.2",
-    appVersion: "0.1.1"
+    parent: "Salus_for_Hubitat:Salus Gateway Connector",
+    version: "0.1.4",
+    appVersion: "0.1.4"
 )
 
 preferences {
@@ -277,7 +292,7 @@ void notifyParentOfVirtualDni() {
 /**
  * Update an existing virtual thermostat device
  */
-void updateVirtualThermostatDevice(def device) {
+void updateVirtualThermostatDevice(Object device) {
     log.debug "Updating virtual thermostat device: ${device.displayName}"
     
     // Update any changed properties

@@ -1,0 +1,46 @@
+#! /bin/bash
+cd /home/bergman/Salus_for_Hubitat/hubitat_salus
+PATH="${PATH}:/usr/local/bin"
+
+hubitat test
+if [ $? != 0 ] ; then
+	echo hubitat test failed, bailing out
+	exit 1
+fi
+
+for class in libs drivers apps
+do
+	shopt -s nullglob
+	for source in $class/*.groovy
+	do
+		hubitat status $source 1> /dev/null 2>&1 
+		pushed=0
+		if [ $? != 0 ] ; then
+			echo missing $source on hubitat ... pushing
+			hubitat --force push $source 
+			pushed=1
+		else
+			hubitat diff $source 2>&1 | grep -q "^identical$"
+			if [ $? != 0 ] ; then
+				echo $source exists but needs to be updated
+				hubitat --force push $source 
+				pushed=1
+			fi
+		fi
+		if [ $pushed = 1 ] ; then
+			hubitat diff $source 2>&1 | grep -q "^identical$"
+			if [ $? != 0 ] ; then
+				echo pushed the current version of $source to hubitat but it failed to install -- check the syntax
+				exit 1
+			else
+				if [ $(echo $source | grep -wc apps ) = 1 ] ; then
+					echo triggering install of $source app
+					hubitat install $source
+				fi
+			fi
+		fi
+			
+	done
+	shopt -u nullglob
+done
+done

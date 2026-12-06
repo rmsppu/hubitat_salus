@@ -9,10 +9,20 @@
 *  - CoCoHue - Hue Bridge Integration for Hubitat https://github.com/HubitatCommunity/CoCoHue 
 *  - BlubButtons Hubitat Integration 
 *  - Kasa Hubitat Integration
+*
+* Id: 2e2922d
+* Date: 2026-12-05 21:35:14
 */ 
 
-/* Id: 8bd7ec3 */
-/* Date: 2026-12-05 20:28:39 */
+library (
+    author: "rmsppu@github.com",
+    category: "Utilities",
+    description: "Common constants and utility functions for Salus devices",
+    name: "SalusCommon",
+    namespace: "Salus_for_Hubitat",
+    version: "0.1.4",
+    importUrl: "https://raw.githubusercontent.com/rmsppu/hubitat_salus/main/libs/SalusCommon.groovy"
+)
 
 import groovy.transform.Field
 import java.security.MessageDigest
@@ -26,22 +36,12 @@ import javax.crypto.spec.IvParameterSpec
 // COMPONENT_VERSION: Increment when THIS FILE changes (per-source-code version)
 // PACKAGE_VERSION: Increment on ANY git push (overall release version)
 @Field static final String SALUSCOMMON_COMPONENT_NAME = "Salus_Common library"
-@Field static final String SALUSCOMMON_COMPONENT_VERSION = "0.1.2"
-@Field static final String SALUSCOMMON_PACKAGE_VERSION = "0.1.2"
+@Field static final String SALUSCOMMON_COMPONENT_VERSION = "0.1.4"
+@Field static final String SALUSCOMMON_PACKAGE_VERSION = "0.1.4"
 @Field static final String SALUSCOMMON_BUILD_VERSION = "Salus_Common library version ${SALUSCOMMON_COMPONENT_VERSION} (package ${SALUSCOMMON_PACKAGE_VERSION})"
 
 // For hubitat-deploy version parsing
-def appVersion() { return "0.1.2" }
-
-library (
-    author: "rmsppu@github.com",
-    category: "Utilities",
-    description: "Common constants and utility functions for Salus devices",
-    name: "SalusCommon",
-    namespace: "Salus_for_Hubitat",
-    version: "0.1.2",
-    importUrl: "https://raw.githubusercontent.com/rmsppu/hubitat_salus/main/libs/SalusCommon.groovy"
-)
+def appVersion() { return "0.1.4" }
 
 // =============================================================================
 // Salus Device Models
@@ -98,7 +98,7 @@ double fahrenheitToCelsius(double f) {
  * @param temperatureUnit "C" for Celsius, "F" for Fahrenheit
  */
 double convertToPreferredUnit(double celsius, String temperatureUnit) {
-    if (temperatureUnit == "F") {
+    if ("F".equals(temperatureUnit)) {
         return celsiusToFahrenheit(celsius)
     }
     return celsius
@@ -110,7 +110,7 @@ double convertToPreferredUnit(double celsius, String temperatureUnit) {
  * @param temperatureUnit "C" for Celsius, "F" for Fahrenheit
  */
 double convertFromPreferredUnit(double value, String temperatureUnit) {
-    if (temperatureUnit == "F") {
+    if ("F".equals(temperatureUnit)) {
         return fahrenheitToCelsius(value)
     }
     return value
@@ -311,7 +311,7 @@ String truncate(String input, Integer maxLength) {
  * Check if a string is null or empty.
  */
 Boolean isBlank(String str) {
-    return !str || str.trim() == ""
+    return !str || "".equals(str.trim())
 }
 
 /**

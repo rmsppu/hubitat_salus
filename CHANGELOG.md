@@ -5,12 +5,13 @@ All notable changes to the Salus Hubitat Integration project will be documented 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.1.4] - 2026-12-06
 
 ### Added
+- **AGENT.md** - Comprehensive agent guidance document covering Hubitat developer documentation references, local Groovy verification methods, version numbering strategy, and deployment procedures
 - **Per-component version numbering** - Each Groovy source file (apps, drivers, libraries) now has individual version tracking:
   - Component name and version (`COMPONENT_NAME`, `COMPONENT_VERSION`) - only changes when that specific file is modified
-  - Build version (`BUILD_VERSION`) - includes component name, version, and commit number via `321` keyword expansion
+  - Build version (`BUILD_VERSION`) - includes component name, version, and commit number via `332` keyword expansion
   - Full version logging in `installed()`/`updated()`/`deleted()` methods showing component name, version, commit, and date
   - Format: `Salus_Gateway_Connector app version 0.1.0-build.123 (commit: 123, date: 2026-12-05)`
 - **Overall release version per GitHub push** - Build script/CI pipeline must increment release version tag (e.g., `v0.1.1`, `v0.1.2`) on every push
@@ -18,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Version fields in all 8 Groovy files**: SalusCommon.groovy, SalusGatewayConnector.groovy, SalusThermostatController.groovy, SalusSwitchController.groovy, SalusThermostat.groovy, SalusSwitch.groovy, GatewayCommunicatorLib.groovy, HubitatShimLib.groovy
 
 ### Changed
+- **All files version bumped to 0.1.4** - Consistent version numbering across all source files and packageManifest.json
+- **SalusGatewayConnector.groovy compacted to ~550 lines** - Removed unnecessary complexity to avoid Hubitat CLI misidentifying large apps as child apps (id=0)
+- **Library code inlined into SalusGatewayConnector** - Due to Hubitat platform bug (firmware 2.5.3.133) where library source code updates are not persisted
 - All `installed()`/`updated()`/`deleted()` methods now log full component version strings for visibility in Hubitat web GUI and logs
 - `definition` and `library` blocks now include explicit `version` field
   - Implements Hubitat API shim (`HubitatShimLib.groovy`) with synchronous HTTP, logging, state, settings, scheduling no-ops
@@ -59,30 +63,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Added input validation on parent app settings** - Validates IP/hostname format, EUID format, and poll interval bounds; blocks invalid settings from being applied
 - **Added event-based parent-child communication** - Parent sends `gatewayUpdate` events; children subscribe and handle via `handleGatewayUpdate()`
 - **Added comprehensive build/test documentation to drivers** - Both drivers now include communication flow diagrams and test steps
-- **Added logging in handleGatewayResponse** to verify gateway response ID format
-- **Fixed `System.arraycopy()` in SalusCommon library** - Replaced with manual loop for Hubitat compatibility
-- **Fixed Hubitat driver metadata structure** - Moved all capabilities, attributes, commands, and preferences inside the `definition` closure within `metadata` block
-- **Fixed Hubitat driver command syntax** - Removed type parameters from command declarations (e.g., `command "setTemperature"` instead of `command "setTemperature", "NUMBER"`)
-- **Fixed `DeviceWrapper` type errors in child apps** - Removed explicit `DeviceWrapper` type declarations; Hubitat child apps don't have access to this class
-- **Fixed BigDecimal issue in driver initialization** - Changed decimal literals to double (`22.0d`, `20.0d`) to avoid type mismatch with `setAttribute()`
-- **Fixed `setAttribute()` typo** - Corrected `attribute()` to `setAttribute()` for gatewayStatus
-- **Fixed primitive double conversion for `setAttribute()`** - Hubitat's `setAttribute()` requires primitive `double`, not `java.lang.Double`; added `toPrimitiveDouble()` helper method using `.doubleValue()` for all numeric `setAttribute()` calls in SalusThermostat driver
-- **Enhanced error handling for async HTTP callbacks** - Added network timeout handling, malformed response detection, decryption failure handling, HTTP status code validation
-- **Improved input validation on parent app settings** - Now blocks invalid settings from being applied (returns false from validateSettings, prevents initialize)
-- **Software retry connection logic with exponential backoff** - Tracks failed connection attempts to Salus Gateway, exponential backoff (30s, 60s, 120s, 240s, 480s), pauses after 5 failures, manual reset option
-- **Renamed internal "circuit breaker" terminology** to user-friendly terms: "retry connection to Salus Gateway", "failed connection to gateway", "polling gateway", "connection reset"
-- **Enhanced debug logging for gateway communication** - Debug logging for connection, polling, commands, encryption/decryption, device state updates
-- **Auto-disabling debug logging** - Debug logging auto-disables after 30 minutes unless user enables persistent mode
-- **Persistent debug logging option** - User can enable persistent debug logging with warning about log volume and Hubitat performance impact
-- **Debug logging UI in parent app** - Section with persistent debug toggle, auto-disable warning, temporary debug enable
-- **Debug logging UI in child apps** - Both SalusThermostatController and SalusSwitchController have debug logging section
-- **Debug logging helper methods** - `isDebugEnabled()`, `debugLog()`, `disableDebugLogging()` in child apps
-- **Temporary debug logging** - Debug auto-enabled on settings update, auto-disabled after 30 minutes (1800 seconds) unless persistent mode enabled
-- **Connection retry logic with exponential backoff** - Tracks failed connection attempts to Salus Gateway, exponential backoff (30s, 60s, 120s, 240s, 480s), pauses after 5 failures with "gateway_unreachable" status
-- **Manual connection reset** - UI button to reset failed attempt counter and immediately retry connecting to Salus Gateway
-- **Enhanced gateway status tracking** - New statuses: "connection_reset", "gateway_unreachable", "command_network_error", "command_http_error"
-- **Debug logging for gateway operations** - Connection, polling, commands sent, encryption/decryption, device state updates
-- **User-friendly status messages** - "Failed connection attempts", "Retry connection to Salus Gateway", "Polling gateway", "Reset Connection & Resume Polling"
+- Added logging in handleGatewayResponse to verify gateway response ID format
+- Fixed `System.arraycopy()` in SalusCommon library - Replaced with manual loop for Hubitat compatibility
+- Fixed Hubitat driver metadata structure - Moved all capabilities, attributes, commands, and preferences inside the `definition` closure within `metadata` block
+- Fixed Hubitat driver command syntax - Removed type parameters from command declarations (e.g., `command "setTemperature"` instead of `command "setTemperature", "NUMBER"`)
+- Fixed `DeviceWrapper` type errors in child apps - Removed explicit `DeviceWrapper` type declarations; Hubitat child apps don't have access to this class
+- Fixed BigDecimal issue in driver initialization - Changed decimal literals to double (`22.0d`, `20.0d`) to avoid type mismatch with `setAttribute()`
+- Fixed `setAttribute()` typo - Corrected `attribute()` to `setAttribute()` for gatewayStatus
+- Fixed primitive double conversion for `setAttribute()` - Hubitat's `setAttribute()` requires primitive `double`, not `java.lang.Double`; added `toPrimitiveDouble()` helper method using `.doubleValue()` for all numeric `setAttribute()` calls in SalusThermostat driver
+- Enhanced error handling for async HTTP callbacks - Added network timeout handling, malformed response detection, decryption failure handling, HTTP status code validation
+- Improved input validation on parent app settings - Now blocks invalid settings from being applied (returns false from validateSettings, prevents initialize)
+- Software retry connection logic with exponential backoff - Tracks failed connection attempts to Salus Gateway, exponential backoff (30s, 60s, 120s, 240s, 480s), pauses after 5 failures, manual reset option
+- Renamed internal "circuit breaker" terminology to user-friendly terms: "retry connection to Salus Gateway", "failed connection to gateway", "polling gateway", "connection reset"
+- Enhanced debug logging for gateway communication - Debug logging for connection, polling, commands, encryption/decryption, device state updates
+- Auto-disabling debug logging - Debug logging auto-disables after 30 minutes unless user enables persistent mode
+- Persistent debug logging option - User can enable persistent debug logging with warning about log volume and Hubitat performance impact
+- Debug logging UI in parent app - Section with persistent debug toggle, auto-disable warning, temporary debug enable
+- Debug logging UI in child apps - Both SalusThermostatController and SalusSwitchController have debug logging section
+- Debug logging helper methods - `isDebugEnabled()`, `debugLog()`, `disableDebugLogging()` in child apps
+- Temporary debug logging - Debug auto-enabled on settings update, auto-disabled after 30 minutes (1800 seconds) unless persistent mode enabled
+- Connection retry logic with exponential backoff - Tracks failed connection attempts to Salus Gateway, exponential backoff (30s, 60s, 120s, 240s, 480s), pauses after 5 failures with "gateway_unreachable" status
+- Manual connection reset - UI button to reset failed attempt counter and immediately retry connecting to Salus Gateway
+- Enhanced gateway status tracking - New statuses: "connection_reset", "gateway_unreachable", "command_network_error", "command_http_error"
+- Debug logging for gateway operations - Connection, polling, commands sent, encryption/decryption, device state updates
+- User-friendly status messages - "Failed connection attempts", "Retry connection to Salus Gateway", "Polling gateway", "Reset Connection & Resume Polling"
+- **Fixed `updated()` method handling of empty/null settings during install** - Added early return guard to prevent validation errors during initial app creation
+- **Removed non-standard lifecycle methods** - Removed `appButtonHandler()`, `deleted()` which are not standard Hubitat app methods
+- **Added null-safe checks in page definition** - Used `settings?.gatewayIP` pattern to prevent errors during install
+- **Fixed version consistency** - All 9 Groovy files and packageManifest.json now at 0.1.4
 
 ## [0.1.0] - 2026-09-18
 

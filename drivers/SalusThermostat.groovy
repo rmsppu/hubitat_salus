@@ -27,8 +27,8 @@
  *  - Test: Change thermostat mode via Hubitat dashboard, verify state updates
  */
 
-/* Id: 8bd7ec3 */
-/* Date: 2026-12-05 20:28:39 */
+/* Id: 2e2922d */
+/* Date: 2026-12-05 21:35:14 */
 
 // #include Salus_for_Hubitat.SalusCommon
 
@@ -40,15 +40,15 @@ import groovy.transform.Field
 // COMPONENT_VERSION: Increment when THIS FILE changes (per-source-code version)
 // PACKAGE_VERSION: Increment on ANY git push (overall release version)
 final String SALUSTHERMOSTAT_COMPONENT_NAME = "Salus_Thermostat driver"
-final String SALUSTHERMOSTAT_COMPONENT_VERSION = "0.1.2"
-final String SALUSTHERMOSTAT_PACKAGE_VERSION = "0.1.2"
+final String SALUSTHERMOSTAT_COMPONENT_VERSION = "0.1.4"
+final String SALUSTHERMOSTAT_PACKAGE_VERSION = "0.1.4"
 final String SALUSTHERMOSTAT_BUILD_VERSION = "Salus_Thermostat driver version ${SALUSTHERMOSTAT_COMPONENT_VERSION} (package ${SALUSTHERMOSTAT_PACKAGE_VERSION})"
 
 // For hubitat-deploy version parsing
-def appVersion() { return "0.1.2" }
+def appVersion() { return "0.1.4" }
 
 metadata {
-    definition(name: "Salus Thermostat", namespace: "Salus_for_Hubitat", author: "rmsppu@github.com", importUrl: "https://raw.githubusercontent.com/rmsppu/hubitat_salus/main/drivers/SalusThermostat.groovy", version: "0.1.2", appVersion: "0.1.1") {
+    definition(name: "Salus Thermostat", namespace: "Salus_for_Hubitat", author: "rmsppu@github.com", importUrl: "https://raw.githubusercontent.com/rmsppu/hubitat_salus/main/drivers/SalusThermostat.groovy", version: "0.1.4", appVersion: "0.1.4") {
         // Thermostat capability
         capability "Thermostat"
         
@@ -58,6 +58,10 @@ metadata {
         capability "Actuator"                      // For command handling
         capability "Refresh"                       // For manual refresh
         capability "Sensor"                        // Generic sensor capability
+        
+        // Fingerprints for virtual device identification
+        fingerprint manufacturer: "Salus", model: "AWRT10RF", deviceJoinName: "Salus Thermostat", controllerType: "LAN"
+        fingerprint manufacturer: "Salus", model: "AS20WRF", deviceJoinName: "Salus Thermostat", controllerType: "LAN"
         
         // Attributes
         attribute "temperature", "NUMBER"
