@@ -30,8 +30,8 @@
  *  - Test: Send on/off command from Hubitat dashboard - should log warning but not change state
  */
 
-/* Id: ab7aae2 */
-/* Date: 2026-12-05 19:50:38 */
+/* Id: 34132c8 */
+/* Date: 2026-12-05 20:26:46 */
 
 #include Salus_for_Hubitat.SalusCommon
 
@@ -41,15 +41,15 @@
 // COMPONENT_VERSION: Increment when THIS FILE changes (per-source-code version)
 // PACKAGE_VERSION: Increment on ANY git push (overall release version)
 @Field static final String SALUSSWITCH_COMPONENT_NAME = "Salus_Switch driver"
-@Field static final String SALUSSWITCH_COMPONENT_VERSION = "0.1.1"
-@Field static final String SALUSSWITCH_PACKAGE_VERSION = "0.1.1"
+@Field static final String SALUSSWITCH_COMPONENT_VERSION = "0.1.2"
+@Field static final String SALUSSWITCH_PACKAGE_VERSION = "0.1.2"
 @Field static final String SALUSSWITCH_BUILD_VERSION = "Salus_Switch driver version ${SALUSSWITCH_COMPONENT_VERSION} (package ${SALUSSWITCH_PACKAGE_VERSION})"
 
 // For hubitat-deploy version parsing
-def appVersion() { return "0.1.1" }
+def appVersion() { return "0.1.2" }
 
 metadata {
-    definition(name: "Salus Switch (Status Only)", namespace: "Salus_for_Hubitat", author: "rmsppu@github.com", importUrl: "https://raw.githubusercontent.com/rmsppu/hubitat_salus/main/drivers/SalusSwitch.groovy", version: "0.1.1", appVersion: "0.1.1") {
+    definition(name: "Salus Switch (Status Only)", namespace: "Salus_for_Hubitat", author: "rmsppu@github.com", importUrl: "https://raw.githubusercontent.com/rmsppu/hubitat_salus/main/drivers/SalusSwitch.groovy", version: "0.1.2", appVersion: "0.1.1") {
         // Switch capability (read-only/status only)
         capability "Switch"
         

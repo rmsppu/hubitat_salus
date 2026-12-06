@@ -1,7 +1,7 @@
 {
   "id": "salus-gateway-connector",
   "name": "Salus Gateway Connector",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Salus Universal Gateway (UG888) integration for Hubitat Elevation. Supports Salus Wireless Thermostat (AWRT10RF/AS20WRF) and Wireless Pump Relay Control (AKL04P).",
   "author": "rmsppu@github.com",
   "license": "MIT",

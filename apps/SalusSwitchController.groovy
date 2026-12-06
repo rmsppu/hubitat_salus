@@ -7,8 +7,8 @@
  *  This child app is created and managed by the SalusGatewayConnector parent app.
  */
 
-/* Id: ab7aae2 */
-/* Date: 2026-12-05 19:50:38 */
+/* Id: 34132c8 */
+/* Date: 2026-12-05 20:26:46 */
 
 #include Salus_for_Hubitat.SalusCommon
 
@@ -18,12 +18,12 @@
 // COMPONENT_VERSION: Increment when THIS FILE changes (per-source-code version)
 // PACKAGE_VERSION: Increment on ANY git push (overall release version)
 @Field static final String SALUSSWITCHCTRL_COMPONENT_NAME = "Salus_Switch_Controller app"
-@Field static final String SALUSSWITCHCTRL_COMPONENT_VERSION = "0.1.1"
-@Field static final String SALUSSWITCHCTRL_PACKAGE_VERSION = "0.1.1"
+@Field static final String SALUSSWITCHCTRL_COMPONENT_VERSION = "0.1.2"
+@Field static final String SALUSSWITCHCTRL_PACKAGE_VERSION = "0.1.2"
 @Field static final String SALUSSWITCHCTRL_BUILD_VERSION = "Salus_Switch_Controller app version ${SALUSSWITCHCTRL_COMPONENT_VERSION} (package ${SALUSSWITCHCTRL_PACKAGE_VERSION})"
 
 // For hubitat-deploy version parsing
-def appVersion() { return "0.1.1" }
+def appVersion() { return "0.1.2" }
 
 definition (
     name: "Salus Switch Controller",
@@ -31,7 +31,7 @@ definition (
     author: "rmsppu@github.com",
     description: "Controls a Salus switch (relay zone) for status display",
     category: "Convenience",
-    version: "0.1.1",
+    version: "0.1.2",
     appVersion: "0.1.1"
 )
 

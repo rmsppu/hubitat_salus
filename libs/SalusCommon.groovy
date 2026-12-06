@@ -11,8 +11,8 @@
 *  - Kasa Hubitat Integration
 */ 
 
-/* Id: e374d35 */
-/* Date: 2026-12-05 20:11:45 */
+/* Id: 34132c8 */
+/* Date: 2026-12-05 20:26:46 */
 
 import groovy.transform.Field
 import java.security.MessageDigest
@@ -26,12 +26,12 @@ import javax.crypto.spec.IvParameterSpec
 // COMPONENT_VERSION: Increment when THIS FILE changes (per-source-code version)
 // PACKAGE_VERSION: Increment on ANY git push (overall release version)
 @Field static final String SALUSCOMMON_COMPONENT_NAME = "Salus_Common library"
-@Field static final String SALUSCOMMON_COMPONENT_VERSION = "0.1.1"
-@Field static final String SALUSCOMMON_PACKAGE_VERSION = "0.1.1"
+@Field static final String SALUSCOMMON_COMPONENT_VERSION = "0.1.2"
+@Field static final String SALUSCOMMON_PACKAGE_VERSION = "0.1.2"
 @Field static final String SALUSCOMMON_BUILD_VERSION = "Salus_Common library version ${SALUSCOMMON_COMPONENT_VERSION} (package ${SALUSCOMMON_PACKAGE_VERSION})"
 
 // For hubitat-deploy version parsing
-def appVersion() { return "0.1.1" }
+def appVersion() { return "0.1.2" }
 
 library (
     author: "rmsppu@github.com",
@@ -39,7 +39,7 @@ library (
     description: "Common constants and utility functions for Salus devices",
     name: "SalusCommon",
     namespace: "Salus_for_Hubitat",
-    version: "0.1.1",
+    version: "0.1.2",
     importUrl: "https://raw.githubusercontent.com/rmsppu/hubitat_salus/main/libs/SalusCommon.groovy"
 )
 
