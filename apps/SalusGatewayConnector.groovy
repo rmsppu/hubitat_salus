@@ -3,16 +3,14 @@
  * Connects to Salus Universal Gateway and manages child devices
  */
 
- /* Id: 2e2922d */
- /* Date: 2026-12-05 21:35:14 */
+ /* Id: cc332db */
+ /* Date: 2026-12-06 12:42:22 */
 
- // Library functions inlined due to Hubitat library bug
+ // #include Salus_for_Hubitat.SalusCommon
+
  import groovy.json.JsonSlurper
  import groovy.transform.Field
- import java.security.MessageDigest
- import javax.crypto.Cipher
- import javax.crypto.spec.SecretKeySpec
- import javax.crypto.spec.IvParameterSpec
+ import java.io.ByteArrayOutputStream
 
  // Device Models
  @Field static final String MODEL_AWRT10RF = "AWRT10RF"
@@ -28,71 +26,26 @@
  @Field static final List<String> THERMOSTAT_MODES = ["off","heat"]
  @Field static final List<String> THERMOSTAT_FAN_MODES = ["auto"]
 
- // AES-256-CBC Encryption (fixed IV, MD5-derived key from "Salus-{euid}", PKCS7)
- @Field static final byte[] IV = [0x88,0xA6,0xB0,0x79,0x5D,0x85,0xDB,0xFC,0xE6,0xE0,0xB3,0xE9,0xA6,0x29,0x65,0x4B] as byte[]
-
- byte[] generateEncryptionKey(String euid) {
-     MessageDigest md = MessageDigest.getInstance("MD5")
-     byte[] keyMaterial = md.digest("Salus-${euid.toLowerCase()}".getBytes())
-     byte[] key = new byte[32]
-     for (int i = 0; i < 16; i++) key[i] = keyMaterial[i]
-     return key
- }
-
- byte[] generateEncryptionKey128(String euid) {
-     MessageDigest md = MessageDigest.getInstance("MD5")
-     return md.digest("Salus-${euid.toLowerCase()}".getBytes())
- }
-
- byte[] encryptPayload(String jsonPayload, String euid) {
-     byte[] key = generateEncryptionKey(euid)
-     Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding")
-     cipher.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(key, "AES"), new IvParameterSpec(IV))
-     return cipher.doFinal(jsonPayload.getBytes("UTF-8"))
- }
-
- String decryptPayload(byte[] ciphertext, String euid) {
-     try {
-         byte[] key = generateEncryptionKey(euid)
-         Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding")
-         cipher.init(Cipher.DECRYPT_MODE, new SecretKeySpec(key, "AES"), new IvParameterSpec(IV))
-         int remainder = ciphertext.length % 16
-         if (remainder > 0) ciphertext = ciphertext[0..(ciphertext.length - remainder - 1)]
-         return new String(cipher.doFinal(ciphertext), "UTF-8")
-     } catch (Exception e256) {
-         try {
-             byte[] key = generateEncryptionKey128(euid)
-             Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding")
-             cipher.init(Cipher.DECRYPT_MODE, new SecretKeySpec(key, "AES"), new IvParameterSpec(IV))
-             int remainder = ciphertext.length % 16
-             if (remainder > 0) ciphertext = ciphertext[0..(ciphertext.length - remainder - 1)]
-             return new String(cipher.doFinal(ciphertext), "UTF-8")
-         } catch (Exception e128) {
-             throw new Exception("Decryption failed: ${e128.message}")
-         }
-     }
- }
-
  // Version
  @Field static final String SALUSGATEWAY_COMPONENT_NAME = "Salus_Gateway_Connector app"
- @Field static final String SALUSGATEWAY_COMPONENT_VERSION = "0.1.4"
- @Field static final String SALUSGATEWAY_PACKAGE_VERSION = "0.1.4"
+ @Field static final String SALUSGATEWAY_COMPONENT_VERSION = "0.1.5"
+ @Field static final String SALUSGATEWAY_PACKAGE_VERSION = "0.1.5"
  @Field static final String SALUSGATEWAY_BUILD_VERSION = "Salus_Gateway_Connector app version ${SALUSGATEWAY_COMPONENT_VERSION} (package ${SALUSGATEWAY_PACKAGE_VERSION})"
- def appVersion() { return "0.1.4" }
+ def appVersion() { return "0.1.5" }
 
- @Field static final Integer POLL_INTERVAL_MINUTES = 5
- @Field static final Integer MAX_COMMAND_RETRIES = 3
- @Field static final List<Integer> COMMAND_RETRY_DELAYS = [5, 15, 30]
+  @Field static final Integer POLL_INTERVAL_MINUTES = 5
+  @Field static final Integer MAX_COMMAND_RETRIES = 3
+  @Field static final List<Integer> COMMAND_RETRY_DELAYS = [5, 15, 30]
 
- definition (
+definition (
      name: "Salus Gateway Connector",
      namespace: "Salus_for_Hubitat",
      author: "rmsppu@github.com",
      description: "Connects to Salus Universal Gateway to manage thermostats and relay zones",
      category: "Convenience",
      menu: "Integrations",
-     version: "0.1.4",
-     appVersion: "0.1.4"
+     version: "0.1.5",
+     appVersion: "0.1.5"
  )
 
  preferences { page name: "pageMain" }
@@ -136,12 +89,51 @@ void updated() {
  void testConnectionBtn() { testIpConnectivity(settings.gatewayIP) }
  void testEuidBtn() { testEuidCommunication(settings.gatewayIP, settings.euidToken) }
 
+  void installed() { log.info "${SALUSGATEWAY_BUILD_VERSION} installed"; initialize() }
+
+  void updated() {
+      log.info "${SALUSGATEWAY_BUILD_VERSION} updated"
+      if (!settings) { log.debug "No settings in updated()"; return }
+      if (settings.resetConnection) {
+          log.info "Manual connection reset"
+          atomicState.failedConnectionAttempts = 0
+          setGatewayStatus("connection_reset")
+          runIn(1, "pollGatewayStatus")
+          return
+      }
+      if (settings.enableDebug) {
+          state.debugEnabled = true
+          unschedule("disableDebugLogging")
+          if (!settings.enablePersistentDebug) runIn(1800, "disableDebugLogging")
+      } else {
+          state.debugEnabled = false
+          unschedule("disableDebugLogging")
+      }
+      if (settings.gatewayIP && settings.euidToken) {
+          runAutoConnectivityTests()
+          return
+      }
+      if (!state.testConnectionResult?.success) { log.debug "IP test not passed"; return }
+      if (!state.euidTestResult?.success) { log.debug "EUID test not passed"; return }
+      initialize()
+  }
+
+  void runAutoConnectivityTests() {
+      log.info "Running auto connectivity tests..."
+      state.testConnectionResult = null
+      state.euidTestResult = null
+      testIpConnectivity(settings.gatewayIP)
+  }
+
+  void testConnectionBtn() { testIpConnectivity(settings.gatewayIP) }
+  void testEuidBtn() { testEuidCommunication(settings.gatewayIP, settings.euidToken) }
+
   String validateEuid(String value) {
       if (!value) return "EUID required"
-      if (value.length() != 16) return "EUID must be 16 chars"
+      if (value.size != 16) return "EUID must be 16 chars"
       if (!value.matches(/^[0-9A-Fa-f]{16}$/)) return "EUID must be hex only"
       def first = value.charAt(0)
-      if ((1..<value.size()).every { value.charAt(it) == first }) return "EUID cannot be all same char"
+      if ((1..<value.size).every { value.charAt(it) == first }) return "EUID cannot be all same char"
       return null
   }
 
@@ -155,23 +147,20 @@ void updated() {
       return v
   }
 
- void initialize() {
-     unschedule()
-     if (!state.gatewayIP) state.gatewayIP = ""
-     if (!state.euidToken) state.euidToken = ""
-     if (!state.pollInterval) state.pollInterval = POLL_INTERVAL_MINUTES
-     if (!state.httpTimeout) state.httpTimeout = 10
-     if (!state.temperatureUnit) state.temperatureUnit = "C"
-     if (!state.deviceMap) state.deviceMap = [:]
-     atomicState.failedConnectionAttempts = 0
-     if (isConfigured()) { connectToGateway(); scheduleStatusPolling() }
- }
-
- Boolean isDebugEnabled() { return settings?.enablePersistentDebug == true || state?.debugEnabled == true }
- void debugLog(String m) { if (isDebugEnabled()) log.debug m }
- void disableDebugLogging() { state.debugEnabled = false; log.info "Debug logging auto-disabled" }
- void cleanup() { unschedule(); disconnectFromGateway() }
- Boolean isConfigured() { return state.gatewayIP?.trim() && state.euidToken?.trim() }
+  void initialize() {
+      unschedule()
+      if (!state.gatewayIP) state.gatewayIP = ""
+      if (!state.euidToken) state.euidToken = ""
+      if (!state.pollInterval) state.pollInterval = POLL_INTERVAL_MINUTES
+      if (!state.httpTimeout) state.httpTimeout = 10
+      if (!state.temperatureUnit) state.temperatureUnit = "C"
+      if (!state.deviceMap) state.deviceMap = [:]
+      atomicState.failedConnectionAttempts = 0
+        if (state.gatewayIP?.trim() && state.euidToken?.trim()) {
+            connectToGateway()
+            scheduleStatusPolling()
+        }
+  }
 
 def pageMain() {
     dynamicPage(name: "pageMain", uninstall: true, install: true) {
@@ -216,7 +205,7 @@ def pageMain() {
 }
 
  def fetchGatewayData() {
-     if (!isConfigured()) return null
+      if (!(state.gatewayIP?.trim() && state.euidToken?.trim())) return null
      log.debug "Fetching from ${state.gatewayIP}"
      try {
          String rb = '{"requestAttr":"readall"}'
@@ -244,7 +233,7 @@ def pageMain() {
          } else throw new Exception("Bad data type: ${raw?.class?.name}")
          String dec = decryptPayload(rd, state.euidToken)
          def pd = new JsonSlurper().parseText(dec)
-         if (isDebugEnabled()) log.debug "Response keys: ${pd?.keySet()?.join(',')}"
+          if (settings?.enablePersistentDebug == true || state?.debugEnabled == true) log.debug "Response keys: ${pd?.keySet()?.join(',')}"
          if (!pd || !(pd instanceof Map)) throw new Exception("Invalid JSON")
          Map cl = [:], sw = [:]
          if (pd.id && pd.id instanceof List) {
@@ -299,11 +288,11 @@ def pageMain() {
      log.info "Circuit breaker recovery"
      atomicState.circuitBreakerScheduled = false
      atomicState.failedConnectionAttempts = 0
-     if (isConfigured()) connectToGateway()
+      if (state.gatewayIP?.trim() && state.euidToken?.trim()) connectToGateway()
  }
 
  Boolean connectToGateway() {
-     if (!isConfigured()) { setGatewayStatus("not configured"); return false }
+      if (!(state.gatewayIP?.trim() && state.euidToken?.trim())) { setGatewayStatus("not configured"); return false }
      setGatewayStatus("connecting")
      try { pollGatewayStatus(); setGatewayStatus("connected"); return true } catch(e) { log.error "Connect failed: ${e}"; setGatewayStatus("failed"); return false }
  }
@@ -328,7 +317,7 @@ def pageMain() {
 
  void pollGatewayStatus() {
      log.debug "Polling gateway"
-     if (!isConfigured()) { log.warn "Not configured"; return }
+      if (!(state.gatewayIP?.trim() && state.euidToken?.trim())) { log.warn "Not configured"; return }
      fetchGatewayData()
  }
 
@@ -338,13 +327,22 @@ def pageMain() {
          httpGet(p) { response -> ipConnectivityResponseHandler(response) }
      } catch (e) {
          log.debug "httpGet exception: ${e}"
-         def em = e.message.toLowerCase(), layer="unknown", det=e.message
-         if (em.contains("unknownhost")||em.contains("dns")) { layer="layer3_dns"; det="DNS failed for '${ip}'" }
-         else if (em.contains("connection refused")||em.contains("connectexception")) { layer="layer4_tcp"; det="TCP refused for '${ip}'" }
-         else if (em.contains("timeout")) { layer="layer4_tcp"; det="TCP timeout for '${ip}'" }
-         else if (em.contains("404")) { layer="layer7_http"; det="HTTP 404 - reachable" }
-         else if (em.contains("500")||em.contains("502")||em.contains("503")||em.contains("504")) { layer="layer7_http"; det="Server error: ${e}" }
-         def mock = [status:layer=="layer3_dns"||layer=="layer4_tcp"?-1:(layer=="layer7_http"&&det.contains("404")?404:0), data:null, errorMessage:det, failureLayer:layer]
+          def em = e.message.toLowerCase(), layer="unknown", det=e.message
+          boolean isDns = em.contains("unknownhost") || em.contains("dns")
+          if (isDns) { layer="layer3_dns"; det="DNS failed for '${ip}'" }
+          else {
+              boolean isConnRefused = em.contains("connection refused") || em.contains("connectexception")
+              if (isConnRefused) { layer="layer4_tcp"; det="TCP refused for '${ip}'" }
+              else if (em.contains("timeout")) { layer="layer4_tcp"; det="TCP timeout for '${ip}'" }
+              else if (em.contains("404")) { layer="layer7_http"; det="HTTP 404 - reachable" }
+              else {
+                  boolean isServerError = em.contains("500") || em.contains("502") || em.contains("503") || em.contains("504")
+                  if (isServerError) { layer="layer7_http"; det="Server error: ${e}" }
+              }
+          }
+          boolean isDnsOrTcp = (layer == "layer3_dns" || layer == "layer4_tcp")
+          boolean isHttp404 = (layer == "layer7_http" && det.contains("404"))
+          def mock = [status: isDnsOrTcp ? -1 : (isHttp404 ? 404 : 0), data:null, errorMessage:det, failureLayer:layer]
          ipConnectivityResponseHandler(mock)
      }
  }
@@ -434,7 +432,9 @@ def pageMain() {
      }
  }
 
- Map getDeviceInfo(String id) { return state.deviceMap?.[id] }
+  Map getDeviceInfo(String id) {
+      return state.deviceMap?.[id]
+  }
 
  void createClimateChildDevice(String id, Map d) {
      log.info "Creating thermostat: ${d.name} (${id})"
@@ -492,7 +492,7 @@ def pageMain() {
  }
 
  Map executeGatewayCommand(String id, String cmd, Map p) {
-     if (!isConfigured()) return [success:false, message:"Not configured"]
+      if (!(state.gatewayIP?.trim() && state.euidToken?.trim())) return [success:false, message:"Not configured"]
      String rb
      switch (cmd.toLowerCase()) {
          case "settemp": case "setheatingsetpoint":

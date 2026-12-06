@@ -5,13 +5,34 @@ All notable changes to the Salus Hubitat Integration project will be documented 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.5] - 2026-12-06
+
+### Fixed
+- **Syntax fixes for Hubitat Groovy 2.4 parser compatibility** - Resolved multiple parsing errors that prevented app/driver installation on hub
+- **SalusGatewayConnector.groovy**:
+  - Inlined `isConfigured()` check (removed method to avoid parsing issues with method calls in `if` conditions)
+  - Removed inline helper methods (`debugLog`, `disableDebugLogging`, `cleanup`, `isDebugEnabled`) that caused parser errors
+  - Inlined `isDebugEnabled()` logic directly where used
+  - Fixed `validateEuid()` to use `.size` property instead of `.length()`
+  - Replaced complex boolean expressions with explicit variables in exception handler
+  - Moved method definitions before first use for proper script parsing
+- **All files**: Verified parser tests pass with hubitat-deploy parser
+
+### Changed
+- **Version bumped to 0.1.5** - Consistent version numbering across all 9 Groovy files and packageManifest.json
+- **Method ordering** - Helper methods moved before first use for Groovy script compatibility
+
+### Known Limitations
+- **Hubitat platform bug (firmware 2.5.3.133)**: Source code updates to existing app/driver IDs are not persisted. Workaround: delete/recreate via web UI or use HPM.
+- **Library persistence**: SalusCommon library source not persisted on hub due to platform bug. Use `#include` directive; library must be manually installed.
+
 ## [0.1.4] - 2026-12-06
 
 ### Added
 - **AGENT.md** - Comprehensive agent guidance document covering Hubitat developer documentation references, local Groovy verification methods, version numbering strategy, and deployment procedures
 - **Per-component version numbering** - Each Groovy source file (apps, drivers, libraries) now has individual version tracking:
   - Component name and version (`COMPONENT_NAME`, `COMPONENT_VERSION`) - only changes when that specific file is modified
-  - Build version (`BUILD_VERSION`) - includes component name, version, and commit number via `332` keyword expansion
+  - Build version (`BUILD_VERSION`) - includes component name, version, and commit number via `336` keyword expansion
   - Full version logging in `installed()`/`updated()`/`deleted()` methods showing component name, version, commit, and date
   - Format: `Salus_Gateway_Connector app version 0.1.0-build.123 (commit: 123, date: 2026-12-05)`
 - **Overall release version per GitHub push** - Build script/CI pipeline must increment release version tag (e.g., `v0.1.1`, `v0.1.2`) on every push

@@ -7,8 +7,8 @@
  *  This child app is created and managed by the SalusGatewayConnector parent app.
  */
 
- /* Id: 2e2922d */
- /* Date: 2026-12-05 21:35:14 */
+ /* Id: cc332db */
+ /* Date: 2026-12-06 12:42:22 */
 
  // Library functions inlined due to Hubitat library bug
  import groovy.transform.Field
@@ -27,17 +27,17 @@
  @Field static final List<String> THERMOSTAT_MODES = ["off", "heat"]
  @Field static final List<String> THERMOSTAT_FAN_MODES = ["auto"]
 
- // =============================================================================
- // Version Numbers - Maintained manually or by release script
- // =============================================================================
- // COMPONENT_VERSION: Increment when THIS FILE changes (per-source-code version)
- // PACKAGE_VERSION: Increment on ANY git push (overall release version)
- @Field static final String SALUSTHERMOSTATCTRL_COMPONENT_NAME = "Salus_Thermostat_Controller app"
-@Field static final String SALUSTHERMOSTATCTRL_COMPONENT_VERSION = "0.1.4"
-@Field static final String SALUSTHERMOSTATCTRL_PACKAGE_VERSION = "0.1.4"
+// =============================================================================
+// Version Numbers - Maintained manually or by release script
+// =============================================================================
+// COMPONENT_VERSION: Increment when THIS FILE changes (per-source-code version)
+// PACKAGE_VERSION: Increment on ANY git push (overall release version)
+@Field static final String SALUSTHERMOSTATCTRL_COMPONENT_NAME = "Salus_Thermostat_Controller app"
+@Field static final String SALUSTHERMOSTATCTRL_COMPONENT_VERSION = "0.1.5"
+@Field static final String SALUSTHERMOSTATCTRL_PACKAGE_VERSION = "0.1.5"
 @Field static final String SALUSTHERMOSTATCTRL_BUILD_VERSION = "Salus_Thermostat_Controller app version ${SALUSTHERMOSTATCTRL_COMPONENT_VERSION} (package ${SALUSTHERMOSTATCTRL_PACKAGE_VERSION})"
 
-def appVersion() { return "0.1.4" }
+def appVersion() { return "0.1.5" }
 
 definition (
     name: "Salus Thermostat Controller",
@@ -46,8 +46,8 @@ definition (
     description: "Controls a Salus thermostat and creates a virtual thermostat device",
     category: "Convenience",
     parent: "Salus_for_Hubitat:Salus Gateway Connector",
-    version: "0.1.4",
-    appVersion: "0.1.4"
+    version: "0.1.5",
+    appVersion: "0.1.5"
 )
 
 preferences {

@@ -27,8 +27,8 @@
  *  - Test: Change thermostat mode via Hubitat dashboard, verify state updates
  */
 
-/* Id: 2e2922d */
-/* Date: 2026-12-05 21:35:14 */
+/* Id: cc332db */
+/* Date: 2026-12-06 12:42:22 */
 
 // #include Salus_for_Hubitat.SalusCommon
 
@@ -40,15 +40,15 @@ import groovy.transform.Field
 // COMPONENT_VERSION: Increment when THIS FILE changes (per-source-code version)
 // PACKAGE_VERSION: Increment on ANY git push (overall release version)
 final String SALUSTHERMOSTAT_COMPONENT_NAME = "Salus_Thermostat driver"
-final String SALUSTHERMOSTAT_COMPONENT_VERSION = "0.1.4"
-final String SALUSTHERMOSTAT_PACKAGE_VERSION = "0.1.4"
+final String SALUSTHERMOSTAT_COMPONENT_VERSION = "0.1.5"
+final String SALUSTHERMOSTAT_PACKAGE_VERSION = "0.1.5"
 final String SALUSTHERMOSTAT_BUILD_VERSION = "Salus_Thermostat driver version ${SALUSTHERMOSTAT_COMPONENT_VERSION} (package ${SALUSTHERMOSTAT_PACKAGE_VERSION})"
 
 // For hubitat-deploy version parsing
-def appVersion() { return "0.1.4" }
+def appVersion() { return "0.1.5" }
 
 metadata {
-    definition(name: "Salus Thermostat", namespace: "Salus_for_Hubitat", author: "rmsppu@github.com", importUrl: "https://raw.githubusercontent.com/rmsppu/hubitat_salus/main/drivers/SalusThermostat.groovy", version: "0.1.4", appVersion: "0.1.4") {
+    definition(name: "Salus Thermostat", namespace: "Salus_for_Hubitat", author: "rmsppu@github.com", importUrl: "https://raw.githubusercontent.com/rmsppu/hubitat_salus/main/drivers/SalusThermostat.groovy", version: "0.1.5", appVersion: "0.1.5") {
         // Thermostat capability
         capability "Thermostat"
         
