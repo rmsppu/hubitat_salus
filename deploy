@@ -2,6 +2,8 @@
 cd /home/bergman/Salus_for_Hubitat/hubitat_salus
 PATH="${PATH}:/usr/local/bin"
 
+echo "Beginning at $(date)"
+
 hubitat test
 if [ $? != 0 ] ; then
 	echo hubitat test failed, bailing out
@@ -43,3 +45,4 @@ do
 	done
 	shopt -u nullglob
 done
+echo "End at $(date)"

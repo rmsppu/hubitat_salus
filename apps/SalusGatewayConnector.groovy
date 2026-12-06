@@ -3,8 +3,8 @@
  * Connects to Salus Universal Gateway and manages child devices
  */
 
- /* Id: cc332db */
- /* Date: 2026-12-06 12:42:22 */
+ /* Id: 8f2e34b */
+ /* Date: 2026-12-06 13:22:27 */
 
  // #include Salus_for_Hubitat.SalusCommon
 
@@ -26,12 +26,12 @@
  @Field static final List<String> THERMOSTAT_MODES = ["off","heat"]
  @Field static final List<String> THERMOSTAT_FAN_MODES = ["auto"]
 
- // Version
- @Field static final String SALUSGATEWAY_COMPONENT_NAME = "Salus_Gateway_Connector app"
- @Field static final String SALUSGATEWAY_COMPONENT_VERSION = "0.1.5"
- @Field static final String SALUSGATEWAY_PACKAGE_VERSION = "0.1.5"
- @Field static final String SALUSGATEWAY_BUILD_VERSION = "Salus_Gateway_Connector app version ${SALUSGATEWAY_COMPONENT_VERSION} (package ${SALUSGATEWAY_PACKAGE_VERSION})"
- def appVersion() { return "0.1.5" }
+  // Version
+  @Field static final String SALUSGATEWAY_COMPONENT_NAME = "Salus_Gateway_Connector app"
+  @Field static final String SALUSGATEWAY_COMPONENT_VERSION = "0.1.5"
+  @Field static final String SALUSGATEWAY_PACKAGE_VERSION = "0.1.5"
+  @Field static final String SALUSGATEWAY_BUILD_VERSION = "Salus_Gateway_Connector app version 0.1.5 (package 0.1.5)"
+  def appVersion() { return "0.1.5" }
 
   @Field static final Integer POLL_INTERVAL_MINUTES = 5
   @Field static final Integer MAX_COMMAND_RETRIES = 3
@@ -85,45 +85,6 @@ void updated() {
      state.euidTestResult = null
      testIpConnectivity(settings.gatewayIP)
  }
-
- void testConnectionBtn() { testIpConnectivity(settings.gatewayIP) }
- void testEuidBtn() { testEuidCommunication(settings.gatewayIP, settings.euidToken) }
-
-  void installed() { log.info "${SALUSGATEWAY_BUILD_VERSION} installed"; initialize() }
-
-  void updated() {
-      log.info "${SALUSGATEWAY_BUILD_VERSION} updated"
-      if (!settings) { log.debug "No settings in updated()"; return }
-      if (settings.resetConnection) {
-          log.info "Manual connection reset"
-          atomicState.failedConnectionAttempts = 0
-          setGatewayStatus("connection_reset")
-          runIn(1, "pollGatewayStatus")
-          return
-      }
-      if (settings.enableDebug) {
-          state.debugEnabled = true
-          unschedule("disableDebugLogging")
-          if (!settings.enablePersistentDebug) runIn(1800, "disableDebugLogging")
-      } else {
-          state.debugEnabled = false
-          unschedule("disableDebugLogging")
-      }
-      if (settings.gatewayIP && settings.euidToken) {
-          runAutoConnectivityTests()
-          return
-      }
-      if (!state.testConnectionResult?.success) { log.debug "IP test not passed"; return }
-      if (!state.euidTestResult?.success) { log.debug "EUID test not passed"; return }
-      initialize()
-  }
-
-  void runAutoConnectivityTests() {
-      log.info "Running auto connectivity tests..."
-      state.testConnectionResult = null
-      state.euidTestResult = null
-      testIpConnectivity(settings.gatewayIP)
-  }
 
   void testConnectionBtn() { testIpConnectivity(settings.gatewayIP) }
   void testEuidBtn() { testEuidCommunication(settings.gatewayIP, settings.euidToken) }
@@ -433,7 +394,7 @@ def pageMain() {
  }
 
   Map getDeviceInfo(String id) {
-      return state.deviceMap?.[id]
+      return state.deviceMap?.get(id)
   }
 
  void createClimateChildDevice(String id, Map d) {
