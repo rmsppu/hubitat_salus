@@ -3,8 +3,8 @@
  * Connects to Salus Universal Gateway and manages child devices
  */
 
- /* Id: 79727c6 */
- /* Date: 2026-12-06 15:46:48 */
+ /* Id: c010aac */
+ /* Date: 2026-12-06 15:53:38 */
 
 import groovy.json.JsonSlurper
 import groovy.transform.Field
@@ -137,6 +137,11 @@ void updated() {
 
   void testConnectionBtn() { testIpConnectivity(settings.gatewayIP) }
   void testEuidBtn() { testEuidCommunication(settings.gatewayIP, settings.euidToken) }
+
+  void appButtonHandler(String buttonName) {
+      if (buttonName == "testConnectionBtn") testConnectionBtn()
+      else if (buttonName == "testEuidBtn") testEuidBtn()
+  }
 
   String validateEuid(String value) {
       if (!value) return "EUID required"
@@ -400,7 +405,7 @@ def pageMain() {
                  log.debug "First 32: ${rd[0..Math.min(31, rd.length-1)].collect{String.format('%02x',it)}.join(' ')}"
                  try { log.debug "As UTF-8: ${new String(rd,'UTF-8').substring(0, Math.min(200, rd.length))}" } catch(e) { log.debug "Not UTF-8" }
              } else throw new Exception("Bad type: ${raw?.class?.name}")
-             String dec = decryptPayload(rd, state.euidToken)
+              String dec = decryptPayload(rd, euid)
              log.debug "Decrypted: ${dec?.length()}, first 200: ${dec?.substring(0, Math.min(200, dec?.length()))}"
              def pd = new JsonSlurper().parseText(dec)
              if (!pd || !(pd instanceof Map)) throw new Exception("Not JSON object")
