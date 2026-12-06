@@ -3,30 +3,79 @@
  * Connects to Salus Universal Gateway and manages child devices
  */
 
- /* Id: 8f2e34b */
- /* Date: 2026-12-06 13:22:27 */
+ /* Id: 79727c6 */
+ /* Date: 2026-12-06 15:46:48 */
 
- // #include Salus_for_Hubitat.SalusCommon
+import groovy.json.JsonSlurper
+import groovy.transform.Field
+import java.io.ByteArrayOutputStream
+import java.security.MessageDigest
+import javax.crypto.Cipher
+import javax.crypto.spec.SecretKeySpec
+import javax.crypto.spec.IvParameterSpec
 
- import groovy.json.JsonSlurper
- import groovy.transform.Field
- import java.io.ByteArrayOutputStream
+// Device Models
+@Field static final String MODEL_AWRT10RF = "AWRT10RF"
+@Field static final String MODEL_AS20WRF = "AS20WRF"
+@Field static final String MODEL_AKL04P = "AKL04P"
 
- // Device Models
- @Field static final String MODEL_AWRT10RF = "AWRT10RF"
- @Field static final String MODEL_AS20WRF = "AS20WRF"
- @Field static final String MODEL_AKL04P = "AKL04P"
+// Device Types
+@Field static final String DEVICE_TYPE_THERMOSTAT = "climate"
+@Field static final String DEVICE_TYPE_SWITCH = "switch"
 
- // Device Types
- @Field static final String DEVICE_TYPE_THERMOSTAT = "climate"
- @Field static final String DEVICE_TYPE_SWITCH = "switch"
+// Thermostat Constants
+@Field static final List<String> THERMOSTAT_PRESETS = ["follow_schedule","permanent_hold","temporary_hold","standby","away"]
+@Field static final List<String> THERMOSTAT_MODES = ["off","heat"]
+@Field static final List<String> THERMOSTAT_FAN_MODES = ["auto"]
 
- // Thermostat Constants
- @Field static final List<String> THERMOSTAT_PRESETS = ["follow_schedule","permanent_hold","temporary_hold","standby","away"]
- @Field static final List<String> THERMOSTAT_MODES = ["off","heat"]
- @Field static final List<String> THERMOSTAT_FAN_MODES = ["auto"]
+// AES-256-CBC Encryption (fixed IV, MD5-derived key from "Salus-{euid}", PKCS7)
+@Field static final byte[] IV = [0x88,0xA6,0xB0,0x79,0x5D,0x85,0xDB,0xFC,0xE6,0xE0,0xB3,0xE9,0xA6,0x29,0x65,0x4B] as byte[]
 
-  // Version
+byte[] generateEncryptionKey(String euid) {
+    MessageDigest md = MessageDigest.getInstance("MD5")
+    byte[] keyMaterial = md.digest("Salus-${euid.toLowerCase()}".getBytes())
+    byte[] key = new byte[32]
+    for (int i = 0; i < 16; i++) {
+        key[i] = keyMaterial[i]
+    }
+    return key
+}
+
+byte[] generateEncryptionKey128(String euid) {
+    MessageDigest md = MessageDigest.getInstance("MD5")
+    return md.digest("Salus-${euid.toLowerCase()}".getBytes())
+}
+
+byte[] encryptPayload(String jsonPayload, String euid) {
+    byte[] key = generateEncryptionKey(euid)
+    Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding")
+    cipher.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(key, "AES"), new IvParameterSpec(IV))
+    return cipher.doFinal(jsonPayload.getBytes("UTF-8"))
+}
+
+String decryptPayload(byte[] ciphertext, String euid) {
+    try {
+        byte[] key = generateEncryptionKey(euid)
+        Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding")
+        cipher.init(Cipher.DECRYPT_MODE, new SecretKeySpec(key, "AES"), new IvParameterSpec(IV))
+        int remainder = ciphertext.length % 16
+        if (remainder > 0) ciphertext = ciphertext[0..(ciphertext.length - remainder - 1)]
+        return new String(cipher.doFinal(ciphertext), "UTF-8")
+    } catch (Exception e256) {
+        try {
+            byte[] key = generateEncryptionKey128(euid)
+            Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding")
+            cipher.init(Cipher.DECRYPT_MODE, new SecretKeySpec(key, "AES"), new IvParameterSpec(IV))
+            int remainder = ciphertext.length % 16
+            if (remainder > 0) ciphertext = ciphertext[0..(ciphertext.length - remainder - 1)]
+            return new String(cipher.doFinal(ciphertext), "UTF-8")
+        } catch (Exception e128) {
+            throw new Exception("Decryption failed: ${e128.message}")
+        }
+    }
+}
+
+// Version
   @Field static final String SALUSGATEWAY_COMPONENT_NAME = "Salus_Gateway_Connector app"
   @Field static final String SALUSGATEWAY_COMPONENT_VERSION = "0.1.5"
   @Field static final String SALUSGATEWAY_PACKAGE_VERSION = "0.1.5"
