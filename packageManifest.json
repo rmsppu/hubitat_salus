@@ -39,8 +39,8 @@
       "name": "Salus Gateway Connector",
       "namespace": "Salus_for_Hubitat",
       "description": "Connects to Salus Universal Gateway to manage thermostats and relay zones",
-      "singleInstance": true
-	"location": "https://raw.githubusercontent.com/rmsppu/hubitat_salus/refs/heads/main/apps/SalusGatewayConnector.groovy"
+      "singleInstance": true,
+	"location": "https://raw.githubusercontent.com/rmsppu/hubitat_salus/refs/heads/main/apps/SalusGatewayConnector.groovy",
 	"oauth": false
     },
     {
