@@ -3,8 +3,8 @@
  * Connects to Salus Universal Gateway and manages child devices
  */
 
- /* Id: 4bef8ed */
- /* Date: 2026-12-06 17:59:56 */
+ /* Id: 63490ac */
+ /* Date: 2026-12-06 18:29:04 */
 
 import groovy.json.JsonSlurper
 import groovy.transform.Field
@@ -77,10 +77,10 @@ String decryptPayload(byte[] ciphertext, String euid) {
 
 // Version
   @Field static final String SALUSGATEWAY_COMPONENT_NAME = "Salus_Gateway_Connector app"
-  @Field static final String SALUSGATEWAY_COMPONENT_VERSION = "0.1.5"
-  @Field static final String SALUSGATEWAY_PACKAGE_VERSION = "0.1.5"
-  @Field static final String SALUSGATEWAY_BUILD_VERSION = "Salus_Gateway_Connector app version 0.1.5 (package 0.1.5)"
-  def appVersion() { return "0.1.5" }
+  @Field static final String SALUSGATEWAY_COMPONENT_VERSION = "0.1.6"
+  @Field static final String SALUSGATEWAY_PACKAGE_VERSION = "0.1.6"
+  @Field static final String SALUSGATEWAY_BUILD_VERSION = "Salus_Gateway_Connector app version 0.1.6 (package 0.1.6)"
+  def appVersion() { return "0.1.6" }
 
   @Field static final Integer POLL_INTERVAL_MINUTES = 5
   @Field static final Integer MAX_COMMAND_RETRIES = 3
@@ -93,8 +93,8 @@ definition (
      description: "Connects to Salus Universal Gateway to manage thermostats and relay zones",
      category: "Convenience",
      menu: "Integrations",
-     version: "0.1.5",
-     appVersion: "0.1.5"
+     version: "0.1.6",
+     appVersion: "0.1.6"
  )
 
  preferences { page name: "pageMain" }
@@ -104,6 +104,10 @@ void installed() { log.info "${SALUSGATEWAY_BUILD_VERSION} installed"; initializ
 void updated() {
     log.info "${SALUSGATEWAY_BUILD_VERSION} updated"
     if (!settings) { log.debug "No settings in updated()"; return }
+    // Sync settings to state
+    state.gatewayIP = settings.gatewayIP?.trim() ?: ""
+    state.euidToken = settings.euidToken?.trim() ?: ""
+    log.debug "updated: gatewayIP=${state.gatewayIP}, euidToken=${state.euidToken?.size() > 0 ? 'set' : 'empty'}"
     if (settings.resetConnection) {
         log.info "Manual connection reset"
         atomicState.failedConnectionAttempts = 0
@@ -137,10 +141,12 @@ void updated() {
 
   void testConnectionBtn() { testIpConnectivity(settings.gatewayIP) }
   void testEuidBtn() { testEuidCommunication(settings.gatewayIP, settings.euidToken) }
+  void pollNowBtn() { log.info "Manual poll triggered"; fetchGatewayData() }
 
   void appButtonHandler(String buttonName) {
       if (buttonName == "testConnectionBtn") testConnectionBtn()
       else if (buttonName == "testEuidBtn") testEuidBtn()
+      else if (buttonName == "pollNowBtn") pollNowBtn()
   }
 
   String validateEuid(String value) {
@@ -164,17 +170,18 @@ void updated() {
 
   void initialize() {
       unschedule()
-      if (!state.gatewayIP) state.gatewayIP = ""
-      if (!state.euidToken) state.euidToken = ""
+      state.gatewayIP = settings.gatewayIP?.trim() ?: ""
+      state.euidToken = settings.euidToken?.trim() ?: ""
       if (!state.pollInterval) state.pollInterval = POLL_INTERVAL_MINUTES
       if (!state.httpTimeout) state.httpTimeout = 10
       if (!state.temperatureUnit) state.temperatureUnit = "C"
       if (!state.deviceMap) state.deviceMap = [:]
       atomicState.failedConnectionAttempts = 0
-        if (state.gatewayIP?.trim() && state.euidToken?.trim()) {
-            connectToGateway()
-            scheduleStatusPolling()
-        }
+      log.debug "initialize: gatewayIP=${state.gatewayIP}, euidToken=${state.euidToken?.size() > 0 ? 'set' : 'empty'}"
+      if (state.gatewayIP?.trim() && state.euidToken?.trim()) {
+          connectToGateway()
+          scheduleStatusPolling()
+      }
   }
 
 def pageMain() {
@@ -207,6 +214,8 @@ def pageMain() {
             if (state.gatewayStatus == "gateway_unreachable") {
                 paragraph "Gateway unreachable - polling paused"
                 input "resetConnection", "bool", title: "Reset & Resume", description: "Reset counter and retry", defaultValue: false
+            } else {
+                input "pollNowBtn", "button", title: "Poll Now", description: "Manually trigger device discovery", submitOnChange: false
             }
         }
         section("Debug Logging") {
@@ -219,20 +228,26 @@ def pageMain() {
     }
 }
 
- def fetchGatewayData() {
+  def fetchGatewayData() {
       if (!(state.gatewayIP?.trim() && state.euidToken?.trim())) return null
-     log.debug "Fetching from ${state.gatewayIP}"
-     try {
-         String rb = '{"requestAttr":"readall"}'
-         byte[] enc = encryptPayload(rb, state.euidToken)
-         def p = [uri:"http://${state.gatewayIP}:80/deviceid/read", contentType:"text/css", body:enc, headers:["content-type":"application/json"], timeout:state.httpTimeout, textParser:false]
-         httpPost(p) { response -> handleGatewayResponse(response) }
-         return null
-     } catch (e) { log.error "Fetch error: ${e}"; return null }
- }
+      log.debug "Fetching from ${state.gatewayIP}"
+      try {
+          String rb = '{"requestAttr":"readall"}'
+          byte[] enc = encryptPayload(rb, state.euidToken)
+          log.debug "Sending poll request, payload size: ${enc.length}"
+          def p = [uri:"http://${state.gatewayIP}:80/deviceid/read", contentType:"text/css", body:enc, headers:["content-type":"application/json"], timeout:state.httpTimeout, textParser:false]
+          httpPost(p) { response -> 
+              log.debug "Poll response received: status=${response?.status}"
+              handleGatewayResponse(response) 
+          }
+          return null
+      } catch (e) { log.error "Fetch error: ${e}"; return null }
+  }
 
- void handleGatewayResponse(response) {
-     log.debug "Response: ${response.status}"
+  void handleGatewayResponse(response) {
+      log.debug "handleGatewayResponse called: status=${response?.status}"
+      if (response == null) { log.error "Response is null"; return }
+      log.debug "Response: ${response.status}"
      if (response.status < 0) { log.error "Network: ${response.errorMessage}"; setGatewayStatus("network_error"); scheduleRetryPoll(); return }
      if (response.status != 200) { log.warn "HTTP ${response.status}"; setGatewayStatus("http_error_${response.status}"); scheduleRetryPoll(); return }
      try {

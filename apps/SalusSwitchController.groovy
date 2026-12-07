@@ -7,8 +7,8 @@
  *  This child app is created and managed by the SalusGatewayConnector parent app.
  */
 
- /* Id: 8f2e34b */
- /* Date: 2026-12-06 13:22:27 */
+ /* Id: 63490ac */
+ /* Date: 2026-12-06 18:29:04 */
 
  // Library functions inlined due to Hubitat library bug (not used in this app)
  import groovy.transform.Field
@@ -19,11 +19,11 @@
 // COMPONENT_VERSION: Increment when THIS FILE changes (per-source-code version)
 // PACKAGE_VERSION: Increment on ANY git push (overall release version)
 @Field static final String SALUSSWITCHCTRL_COMPONENT_NAME = "Salus_Switch_Controller app"
-@Field static final String SALUSSWITCHCTRL_COMPONENT_VERSION = "0.1.5"
-@Field static final String SALUSSWITCHCTRL_PACKAGE_VERSION = "0.1.5"
-@Field static final String SALUSSWITCHCTRL_BUILD_VERSION = "Salus_Switch_Controller app version 0.1.5 (package 0.1.5)"
+@Field static final String SALUSSWITCHCTRL_COMPONENT_VERSION = "0.1.6"
+@Field static final String SALUSSWITCHCTRL_PACKAGE_VERSION = "0.1.6"
+@Field static final String SALUSSWITCHCTRL_BUILD_VERSION = "Salus_Switch_Controller app version 0.1.6 (package 0.1.6)"
 
-def appVersion() { return "0.1.5" }
+def appVersion() { return "0.1.6" }
 
 definition (
     name: "Salus Switch Controller",
@@ -32,8 +32,8 @@ definition (
     description: "Controls a Salus switch (relay zone) for status display",
     category: "Convenience",
     parent: "Salus_for_Hubitat:Salus Gateway Connector",
-    version: "0.1.5",
-    appVersion: "0.1.5"
+    version: "0.1.6",
+    appVersion: "0.1.6"
 )
 
 preferences {

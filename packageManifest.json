@@ -2,7 +2,7 @@
   "id": "salus-gateway-connector",
   "name": "Salus Gateway Connector",
   "packageName": "Salus Gateway Connector",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Salus Universal Gateway (UG888) integration for Hubitat Elevation. Supports Salus Wireless Thermostat (AWRT10RF/AS20WRF) and Wireless Pump Relay Control (AKL04P).",
   "author": "rmsppu@github.com",
   "license": "MIT",
@@ -70,7 +70,7 @@
 	"oauth": false
     }
   ],
-  "releaseNotes": "Version 0.1.5: Syntax fixes for Hubitat Groovy 2.4 parser compatibility. Fixed SalusGatewayConnector parsing errors (inlined isConfigured, removed helper methods, fixed validateEuid, fixed boolean expressions). All parser tests pass.",
+  "releaseNotes": "Version 0.1.6: Syntax fixes for Hubitat Groovy 2.4 parser compatibility. Fixed SalusGatewayConnector parsing errors (inlined isConfigured, removed helper methods, fixed validateEuid, fixed boolean expressions). All parser tests pass.",
   "minHubitatVersion": "2.3.0",
   "maxHubitatVersion": ""
 }

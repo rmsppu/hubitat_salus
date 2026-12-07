@@ -10,8 +10,8 @@
 *  - BlubButtons Hubitat Integration 
 *  - Kasa Hubitat Integration
 *
-* Id: cc332db
-* Date: 2026-12-06 12:42:22
+* Id: 63490ac
+* Date: 2026-12-06 18:29:04
 */ 
 
 library (
@@ -20,7 +20,7 @@ library (
     description: "Common constants and utility functions for Salus devices",
     name: "SalusCommon",
     namespace: "Salus_for_Hubitat",
-    version: "0.1.5",
+    version: "0.1.6",
     importUrl: "https://raw.githubusercontent.com/rmsppu/hubitat_salus/main/libs/SalusCommon.groovy"
 )
 
@@ -36,12 +36,12 @@ import javax.crypto.spec.IvParameterSpec
 // COMPONENT_VERSION: Increment when THIS FILE changes (per-source-code version)
 // PACKAGE_VERSION: Increment on ANY git push (overall release version)
 @Field static final String SALUSCOMMON_COMPONENT_NAME = "Salus_Common library"
-@Field static final String SALUSCOMMON_COMPONENT_VERSION = "0.1.5"
-@Field static final String SALUSCOMMON_PACKAGE_VERSION = "0.1.5"
+@Field static final String SALUSCOMMON_COMPONENT_VERSION = "0.1.6"
+@Field static final String SALUSCOMMON_PACKAGE_VERSION = "0.1.6"
 @Field static final String SALUSCOMMON_BUILD_VERSION = "Salus_Common library version ${SALUSCOMMON_COMPONENT_VERSION} (package ${SALUSCOMMON_PACKAGE_VERSION})"
 
 // For hubitat-deploy version parsing
-def appVersion() { return "0.1.5" }
+def appVersion() { return "0.1.6" }
 
 // =============================================================================
 // Salus Device Models
