@@ -3,8 +3,8 @@
  * Connects to Salus Universal Gateway and manages child devices
  */
 
- /* Id: 63490ac */
- /* Date: 2026-12-06 18:29:04 */
+ /* Id: e6c9fbc */
+ /* Date: 2026-12-06 19:44:15 */
 
 import groovy.json.JsonSlurper
 import groovy.transform.Field
@@ -189,7 +189,7 @@ def pageMain() {
         section("Salus Gateway Configuration") {
             input "gatewayIP", "string", title: "Gateway IP", description: "IP/hostname of Salus UG600", required: true
             input "euidToken", "string", title: "EUID Token", description: "16 hex chars from gateway label", required: true, secure: true, validator: "validateEuid"
-            input "pollInterval", "enum", title: "Poll Interval (min)", options: [1:"1",2:"2",5:"5",10:"10",15:"15",30:"30"], defaultValue: 5
+            input "pollInterval", "enum", title: "Poll Interval (min)", options: [1:"1",2:"2",5:"5",10:"10",15:"15",30:"30",60:"60 (1hr)",120:"120 (2hr)",240:"240 (4hr)",480:"480 (8hr)"], defaultValue: 5
             input "httpTimeout", "enum", title: "HTTP Timeout (sec)", options: [5:"5",10:"10",15:"15",20:"20",30:"30"], defaultValue: 10
             input "temperatureUnit", "enum", title: "Temp Unit", options: ["C":"°C","F":"°F"], defaultValue: "C"
             if (settings?.gatewayIP) input "testConnectionBtn", "button", title: "Test IP", submitOnChange: false
@@ -271,8 +271,10 @@ def pageMain() {
                  if (!(o instanceof Map)) return
                  def d = o.data, dl = o.DeviceL, zdo = o.sZDO, th = o.sIT600TH, wc = o.sIT600WC
                  if (!d || !d.UniID) return
-                 def uid = d.UniID.toLowerCase(), dt = d.DeviceType as int, dst = d.DeviceSubType as int
-                 def dn = "Unknown"
+                  def uid = d.UniID.toLowerCase()
+                  def dt = d.DeviceType?.toInteger() ?: -1
+                  def dst = d.DeviceSubType?.toInteger() ?: -1
+                  def dn = "Unknown"
                  if (zdo && zdo.DeviceName) { try { dn = new JsonSlurper().parseText(zdo.DeviceName).deviceName ?: "Unknown" } catch(e) { dn = zdo.DeviceName } }
                  def m = dl?.ModelIdentifier_i ?: "Unknown"
                  if (dt == 100 && dst == 12) {
@@ -330,20 +332,33 @@ def pageMain() {
  void disconnectFromGateway() { setGatewayStatus("disconnected") }
  void setGatewayStatus(String s) { state.gatewayStatus = s; state.lastUpdate = s=="connected"?new Date().format("yyyy-MM-dd HH:mm:ss"):null }
 
- void scheduleStatusPolling() {
-     unschedule("pollGatewayStatus")
-     int i = settings?.pollInterval ?: POLL_INTERVAL_MINUTES
-     if (i <= 60) {
-         if (i == 1) runEvery1Minute("pollGatewayStatus")
-         else if (i == 2) runEvery2Minutes("pollGatewayStatus")
-         else if (i == 5) runEvery5Minutes("pollGatewayStatus")
-         else if (i == 10) runEvery10Minutes("pollGatewayStatus")
-         else if (i == 15) runEvery15Minutes("pollGatewayStatus")
-         else if (i == 30) runEvery30Minutes("pollGatewayStatus")
-         else schedule("0 */${i} * * *", "pollGatewayStatus")
-     } else schedule("0 0 */${i} * * *", "pollGatewayStatus")
-     log.debug "Polling every ${i} min"
- }
+  void scheduleStatusPolling() {
+      unschedule("pollGatewayStatus")
+      int i = settings?.pollInterval ?: POLL_INTERVAL_MINUTES
+      // Validate poll interval - only allow specific values that work with Hubitat scheduling
+      if (![1,2,5,10,15,30,60,120,180,240,360,480].contains(i)) {
+          log.warn "Invalid poll interval ${i}, defaulting to ${POLL_INTERVAL_MINUTES}"
+          i = POLL_INTERVAL_MINUTES
+      }
+      if (i <= 60) {
+          if (i == 1) runEvery1Minute("pollGatewayStatus")
+          else if (i == 2) runEvery2Minutes("pollGatewayStatus")
+          else if (i == 5) runEvery5Minutes("pollGatewayStatus")
+          else if (i == 10) runEvery10Minutes("pollGatewayStatus")
+          else if (i == 15) runEvery15Minutes("pollGatewayStatus")
+          else if (i == 30) runEvery30Minutes("pollGatewayStatus")
+          else if (i == 60) runEvery1Hour("pollGatewayStatus")
+          else schedule("0 */${i} * * *", "pollGatewayStatus")
+      } else {
+          def hours = i / 60
+          if (hours == 1) runEvery1Hour("pollGatewayStatus")
+          else if (hours == 2) runEvery2Hours("pollGatewayStatus")
+          else if (hours == 4) runEvery4Hours("pollGatewayStatus")
+          else if (hours == 8) runEvery8Hours("pollGatewayStatus")
+          else schedule("0 0 */${hours} * * *", "pollGatewayStatus")
+      }
+      log.debug "Polling every ${i} min"
+  }
 
  void pollGatewayStatus() {
      log.debug "Polling gateway"

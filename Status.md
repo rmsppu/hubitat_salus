@@ -4,8 +4,8 @@
 - **Repository**: https://github.com/rmsppu/hubitat_salus
 - **Target Platform**: Hubitat Elevation (Groovy)
 - **Device Target**: Salus UG800/UGE600 Gateway with iT600 devices
-- **Current Version**: 0.1.4
-- **Current Status**: Code compiles and passes local verification; blocked on Hubitat deploy due to platform bug in firmware 2.5.3.133
+- **Current Version**: 0.1.6
+- **Current Status**: ✅ **FULLY WORKING** - Device discovery and communication confirmed
 
 ---
 
@@ -48,6 +48,21 @@
 - **Documented**: See [community.hubitat.com/t/stop-copy-pasting-groovy](https://community.hubitat.com/t/stop-copy-pasting-groovy-a-cli-workflow-for-deploying-hubitat-apps-drivers-and-libraries/167043) and [UltronOfSpace/Hubitat endpoints wiki](https://github.com/UltronOfSpace/Hubitat/blob/main/endpoints-wiki/hubitat-endpoints-wiki-post.md)
 - **Workaround**: Delete and recreate app/driver codes, or use web UI Import feature
 
+### 7. State Not Synced from Settings (Fixed - 2026-12-06)
+- **Symptom**: Manual poll triggered but no device discovery; "Manual poll triggered" logged but no "Fetching from..." or "handleGatewayResponse" logs
+- **Root Cause**: `initialize()` and `updated()` never copied `settings.gatewayIP` and `settings.euidToken` to `state` - they remained empty strings
+- **Resolution**: Added sync in both `initialize()` and `updated()`: `state.gatewayIP = settings.gatewayIP?.trim() ?: ""` and `state.euidToken = settings.euidToken?.trim() ?: ""`
+
+### 8. GroovyCastException on DeviceType/DeviceSubType (Fixed - 2026-12-06)
+- **Symptom**: `Cannot cast object 'null' with class 'null' to class 'int'` when parsing device data
+- **Root Cause**: `d.DeviceType as int` fails when JSON value is missing or wrong type
+- **Resolution**: Changed to safe parsing: `d.DeviceType?.toInteger() ?: -1` and `d.DeviceSubType?.toInteger() ?: -1`
+
+### 9. Invalid Cron Expression for Poll Interval (Fixed - 2026-12-06)
+- **Symptom**: `CronExpression '0 */53 * * *' is invalid` - poll interval 53 generated invalid cron
+- **Root Cause**: Arbitrary poll interval values generated invalid cron expressions
+- **Resolution**: Added validation for poll interval (only allow 1,2,5,10,15,30,60,120,240,480), use Hubitat's native scheduling methods (`runEvery1Hour`, `runEvery2Hours`, etc.), expanded UI options to include 1h, 2h, 4h, 8h intervals
+
 ---
 
 ## Working Reference: local2gateway CLI
@@ -64,20 +79,33 @@ The standalone `local2gateway.groovy` tool works correctly against the same gate
 
 ---
 
-## Current State (Version 0.1.4)
+## Current State (Version 0.1.6)
 
 ### Code Status
 - ✅ All 9 Groovy files compile locally with `groovyc`
-- ✅ Version numbers consistent at 0.1.4 across all files and packageManifest.json
+- ✅ Version numbers consistent at 0.1.6 across all files and packageManifest.json
 - ✅ Encryption/decryption validated with real gateway response
 - ✅ Syntax errors fixed (imports, missing braces, etc.)
 - ✅ SalusGatewayConnector compacted to ~550 lines (under Hubitat CLI size limit)
 - ✅ Library code inlined to bypass platform library update bug
+- ✅ State sync from settings fixed
+- ✅ DeviceType/DeviceSubType safe parsing
+- ✅ Poll interval validation and proper Hubitat scheduling
 
-### Deployment Blocker
+### Deployment
 **Hubitat firmware 2.5.3.133 has a platform bug where updating existing app/driver codes doesn't persist source code.**
 
 | Operation | Result |
+|-----------|--------|
+| Create NEW app code | ✅ Works |
+| Update EXISTING app code (1184) | ❌ Returns success but source not persisted |
+| Create NEW driver code | ✅ Works |
+| Update EXISTING driver code (2168) | ❌ Returns success but source not persisted |
+
+### Workaround Options
+1. **Web UI Import** - Go to `Apps Code` → `+Add App` → `Import` → paste raw GitHub URL
+2. **Delete & Recreate** - Delete the app code via web UI, then push again
+3. **HPM** - Install via Hubitat Package Manager
 |-----------|--------|
 | Create NEW app code | ✅ Works |
 | Update EXISTING app code (1184) | ❌ Returns success but source not persisted |
