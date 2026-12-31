@@ -79,8 +79,7 @@ String decryptPayload(byte[] ciphertext, String euid) {
   @Field static final String SALUSGATEWAY_COMPONENT_NAME = "Salus_Gateway_Connector app"
   @Field static final String SALUSGATEWAY_COMPONENT_VERSION = "0.1.11"
   @Field static final String SALUSGATEWAY_PACKAGE_VERSION = "0.1.7"
-  @Field static final String SALUSGATEWAY_BUILD_VERSION = "Salus_Gateway_Connector app version 0.1.11 (package 0.1.7)
-
+  @Field static final String SALUSGATEWAY_BUILD_VERSION = "Salus_Gateway_Connector app version 0.1.11 (package 0.1.7)"
   @Field static final Integer POLL_INTERVAL_MINUTES = 5
   @Field static final Integer MAX_COMMAND_RETRIES = 3
   @Field static final List<Integer> COMMAND_RETRY_DELAYS = [5, 15, 30]
@@ -277,7 +276,7 @@ def pageMain() {
                  if (!d || !d.UniID) return
                   def uid = d.UniID.toLowerCase()
                   def dt = d.DeviceType?.toInteger() ?: -1
-                  def dst = d.DeviceSubType?.toInteger() ?: -1
+                  def dst = dl?.DeviceSubType?.toInteger() ?: -1
                   def dn = "Unknown"
                  if (zdo && zdo.DeviceName) { try { dn = new JsonSlurper().parseText(zdo.DeviceName).deviceName ?: "Unknown" } catch(e) { dn = zdo.DeviceName } }
                  def m = dl?.ModelIdentifier_i ?: "Unknown"
