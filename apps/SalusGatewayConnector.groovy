@@ -3,8 +3,8 @@
  * Connects to Salus Universal Gateway and manages child devices
  */
 
- /* Id: 15b1301 */
- /* Date: 2026-12-31 13:35:00 */
+ /* Id: 793cba9 */
+ /* Date: 2026-12-31 14:22:31 */
 
 import groovy.json.JsonSlurper
 import groovy.transform.Field
