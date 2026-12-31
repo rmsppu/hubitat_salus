@@ -3,8 +3,8 @@
  * Connects to Salus Universal Gateway and manages child devices
  */
 
- /* Id: 793cba9 */
- /* Date: 2026-12-31 14:22:31 */
+ /* Id: a5c93df */
+ /* Date: 2026-12-31 14:35:09 */
 
 import groovy.json.JsonSlurper
 import groovy.transform.Field
@@ -77,7 +77,7 @@ String decryptPayload(byte[] ciphertext, String euid) {
 
 // Version
   @Field static final String SALUSGATEWAY_COMPONENT_NAME = "Salus_Gateway_Connector app"
-  @Field static final String SALUSGATEWAY_COMPONENT_VERSION = "0.1.8"
+  @Field static final String SALUSGATEWAY_COMPONENT_VERSION = "0.1.9"
   @Field static final String SALUSGATEWAY_PACKAGE_VERSION = "0.1.6"
   @Field static final String SALUSGATEWAY_BUILD_VERSION = "Salus_Gateway_Connector app version ${SALUSGATEWAY_COMPONENT_VERSION} (package ${SALUSGATEWAY_PACKAGE_VERSION})"
   def appVersion() { return "0.1.6" }
@@ -217,6 +217,10 @@ def pageMain() {
             } else {
                 input "pollNowBtn", "button", title: "Poll Now", description: "Manually trigger device discovery", submitOnChange: false
             }
+        }
+        section("Version") {
+            paragraph "Component: ${SALUSGATEWAY_COMPONENT_VERSION} | Package: ${SALUSGATEWAY_PACKAGE_VERSION}"
+            paragraph "Build: ${SALUSGATEWAY_BUILD_VERSION}"
         }
         section("Debug Logging") {
             input "enableDebug", "bool", title: "Enable Debug", description: "Auto-disables after 30 min", defaultValue: false
