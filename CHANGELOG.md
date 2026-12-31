@@ -37,7 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **AGENT.md** - Comprehensive agent guidance document covering Hubitat developer documentation references, local Groovy verification methods, version numbering strategy, and deployment procedures
 - **Per-component version numbering** - Each Groovy source file (apps, drivers, libraries) now has individual version tracking:
   - Component name and version (`COMPONENT_NAME`, `COMPONENT_VERSION`) - only changes when that specific file is modified
-  - Build version (`BUILD_VERSION`) - includes component name, version, and commit number via `337` keyword expansion
+  - Build version (`BUILD_VERSION`) - includes component name, version, and commit number via `343` keyword expansion
   - Full version logging in `installed()`/`updated()`/`deleted()` methods showing component name, version, commit, and date
   - Format: `Salus_Gateway_Connector app version 0.1.0-build.123 (commit: 123, date: 2026-12-05)`
 - **Overall release version per GitHub push** - Build script/CI pipeline must increment release version tag (e.g., `v0.1.1`, `v0.1.2`) on every push
@@ -135,3 +135,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 - EUID token stored as secure setting in Hubitat
+## 0.1.7 (component bump)
+- Fixed BUILD_VERSION interpolation in apps.
+- Fixed cron schedule field count in SalusGatewayConnector.
+- Bumped component versions for modified app files.

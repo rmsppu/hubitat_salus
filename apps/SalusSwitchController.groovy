@@ -7,8 +7,8 @@
  *  This child app is created and managed by the SalusGatewayConnector parent app.
  */
 
- /* Id: 63490ac */
- /* Date: 2026-12-06 18:29:04 */
+ /* Id: 70fb828 */
+ /* Date: 2026-12-06 21:08:13 */
 
  // Library functions inlined due to Hubitat library bug (not used in this app)
  import groovy.transform.Field
@@ -19,9 +19,9 @@
 // COMPONENT_VERSION: Increment when THIS FILE changes (per-source-code version)
 // PACKAGE_VERSION: Increment on ANY git push (overall release version)
 @Field static final String SALUSSWITCHCTRL_COMPONENT_NAME = "Salus_Switch_Controller app"
-@Field static final String SALUSSWITCHCTRL_COMPONENT_VERSION = "0.1.6"
+@Field static final String SALUSSWITCHCTRL_COMPONENT_VERSION = "0.1.7"
 @Field static final String SALUSSWITCHCTRL_PACKAGE_VERSION = "0.1.6"
-@Field static final String SALUSSWITCHCTRL_BUILD_VERSION = "Salus_Switch_Controller app version 0.1.6 (package 0.1.6)"
+@Field static final String SALUSSWITCHCTRL_BUILD_VERSION = "Salus_Switch_Controller app version ${SALUSSWITCHCTRL_COMPONENT_VERSION} (package ${SALUSSWITCHCTRL_PACKAGE_VERSION})"
 
 def appVersion() { return "0.1.6" }
 

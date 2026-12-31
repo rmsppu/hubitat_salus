@@ -3,8 +3,8 @@
  * Connects to Salus Universal Gateway and manages child devices
  */
 
- /* Id: e6c9fbc */
- /* Date: 2026-12-06 19:44:15 */
+ /* Id: 70fb828 */
+ /* Date: 2026-12-06 21:08:13 */
 
 import groovy.json.JsonSlurper
 import groovy.transform.Field
@@ -77,9 +77,9 @@ String decryptPayload(byte[] ciphertext, String euid) {
 
 // Version
   @Field static final String SALUSGATEWAY_COMPONENT_NAME = "Salus_Gateway_Connector app"
-  @Field static final String SALUSGATEWAY_COMPONENT_VERSION = "0.1.6"
+  @Field static final String SALUSGATEWAY_COMPONENT_VERSION = "0.1.7"
   @Field static final String SALUSGATEWAY_PACKAGE_VERSION = "0.1.6"
-  @Field static final String SALUSGATEWAY_BUILD_VERSION = "Salus_Gateway_Connector app version 0.1.6 (package 0.1.6)"
+  @Field static final String SALUSGATEWAY_BUILD_VERSION = "Salus_Gateway_Connector app version ${SALUSGATEWAY_COMPONENT_VERSION} (package ${SALUSGATEWAY_PACKAGE_VERSION})"
   def appVersion() { return "0.1.6" }
 
   @Field static final Integer POLL_INTERVAL_MINUTES = 5
@@ -348,7 +348,7 @@ def pageMain() {
           else if (i == 15) runEvery15Minutes("pollGatewayStatus")
           else if (i == 30) runEvery30Minutes("pollGatewayStatus")
           else if (i == 60) runEvery1Hour("pollGatewayStatus")
-          else schedule("0 */${i} * * *", "pollGatewayStatus")
+          else schedule("0 */${i} * * * *", "pollGatewayStatus")
       } else {
           def hours = i / 60
           if (hours == 1) runEvery1Hour("pollGatewayStatus")
