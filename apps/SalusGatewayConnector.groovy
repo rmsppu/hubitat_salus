@@ -3,8 +3,8 @@
  * Connects to Salus Universal Gateway and manages child devices
  */
 
- /* Id: 70fb828 */
- /* Date: 2026-12-06 21:08:13 */
+ /* Id: 15b1301 */
+ /* Date: 2026-12-31 13:35:00 */
 
 import groovy.json.JsonSlurper
 import groovy.transform.Field
@@ -77,7 +77,7 @@ String decryptPayload(byte[] ciphertext, String euid) {
 
 // Version
   @Field static final String SALUSGATEWAY_COMPONENT_NAME = "Salus_Gateway_Connector app"
-  @Field static final String SALUSGATEWAY_COMPONENT_VERSION = "0.1.7"
+  @Field static final String SALUSGATEWAY_COMPONENT_VERSION = "0.1.8"
   @Field static final String SALUSGATEWAY_PACKAGE_VERSION = "0.1.6"
   @Field static final String SALUSGATEWAY_BUILD_VERSION = "Salus_Gateway_Connector app version ${SALUSGATEWAY_COMPONENT_VERSION} (package ${SALUSGATEWAY_PACKAGE_VERSION})"
   def appVersion() { return "0.1.6" }
@@ -172,7 +172,7 @@ void updated() {
       unschedule()
       state.gatewayIP = settings.gatewayIP?.trim() ?: ""
       state.euidToken = settings.euidToken?.trim() ?: ""
-      if (!state.pollInterval) state.pollInterval = POLL_INTERVAL_MINUTES
+      if (!state.pollInterval || ![1,2,5,10,15,30,60,120,180,240,360,480].contains(state.pollInterval as int)) state.pollInterval = POLL_INTERVAL_MINUTES
       if (!state.httpTimeout) state.httpTimeout = 10
       if (!state.temperatureUnit) state.temperatureUnit = "C"
       if (!state.deviceMap) state.deviceMap = [:]

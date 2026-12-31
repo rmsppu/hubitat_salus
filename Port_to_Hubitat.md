@@ -1,6 +1,6 @@
-/* Id: 470bdc0 */
-/* Date: 2026-12-05 13:12:07 */
-/* Commit: 325 */
+/* Id: 15b1301 */
+/* Date: 2026-12-31 13:35:00 */
+/* Commit: 344 */
 
 # Overview the hubitat_salus project
 
@@ -91,7 +91,7 @@ Be self-documenting. Source code must include comments for build an test steps.
 ### Per-Component Version (Individual .groovy files)
 Each individual Groovy source file (apps, drivers, libraries) MUST have its own version number that only changes when THAT SPECIFIC FILE changes:
 - **Component version** (`COMPONENT_VERSION`): Increment when the specific .groovy file is modified and committed
-- **Package version** (`PACKAGE_VERSION`): Increment on ANY git push (overall release version)
+- **Package version** (`PACKAGE_VERSION`): Increment on ANY git push (overall release version) -- the package version MUST be incremented on any Component version change and on EVERY push to git
 - **Build version** (`BUILD_VERSION`): Combines both - format: `"Component Name version {COMPONENT_VERSION} (package {PACKAGE_VERSION})"`
 - **Log output**: Each `installed()` and `updated()` method MUST log the full build version string
 
@@ -189,10 +189,10 @@ The following 8 files must have version numbers maintained:
 ## Embedded keywords for Github expansion
 Each file MUST include the following comments verbatim near the top of the file:
 
-	/* Id: 470bdc0 */
-	/* Date: 2026-12-05 13:12:07 */
+	/* Id: 15b1301 */
+	/* Date: 2026-12-31 13:35:00 */
 
-If missing, those must be added. The keywords (470bdc0, etc) must not be expanded or replaced or changed in any way
+If missing, those must be added. The keywords (15b1301, etc) must not be expanded or replaced or changed in any way
 
 ## Revision Control Commit Messages
 All github commit messages MUST start with the name of the IDE, AI model, and agent, with version numbers. For example:

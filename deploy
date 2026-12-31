@@ -37,7 +37,7 @@ do
 			else
 				if [ $(echo $source | grep -wc apps ) = 1 ] ; then
 					echo triggering install of $source app
-					hubitat install $source
+					hubitat --force install $source
 				fi
 			fi
 		fi
