@@ -78,8 +78,8 @@ String decryptPayload(byte[] ciphertext, String euid) {
 // Version
   @Field static final String SALUSGATEWAY_COMPONENT_NAME = "Salus_Gateway_Connector app"
   @Field static final String SALUSGATEWAY_COMPONENT_VERSION = "0.1.11"
-  @Field static final String SALUSGATEWAY_PACKAGE_VERSION = "0.1.7"
-  @Field static final String SALUSGATEWAY_BUILD_VERSION = "Salus_Gateway_Connector app version 0.1.11 (package 0.1.7)"
+  @Field static final String SALUSGATEWAY_PACKAGE_VERSION = "0.1.8"
+  @Field static final String SALUSGATEWAY_BUILD_VERSION = "Salus_Gateway_Connector app version 0.1.11 (package 0.1.8)"
   @Field static final Integer POLL_INTERVAL_MINUTES = 5
   @Field static final Integer MAX_COMMAND_RETRIES = 3
   @Field static final List<Integer> COMMAND_RETRY_DELAYS = [5, 15, 30]
@@ -91,8 +91,8 @@ definition (
      description: "Connects to Salus Universal Gateway to manage thermostats and relay zones",
      category: "Convenience",
      menu: "Integrations",
-     version: "0.1.7",
-     appVersion: "0.1.7"
+     version: "0.1.8",
+     appVersion: "0.1.8"
  )
 
  preferences { page name: "pageMain" }
