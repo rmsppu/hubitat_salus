@@ -30,8 +30,8 @@
  *  - Test: Send on/off command from Hubitat dashboard - should log warning but not change state
  */
 
-/* Id: f2bc6fe */
-/* Date: 2026-12-31 21:36:51 */
+/* Id: df0bdb1 */
+/* Date: 2026-12-31 21:46:53 */
 
 // #include Salus_for_Hubitat.SalusCommon
 
@@ -44,7 +44,7 @@ import groovy.transform.Field
 // PACKAGE_VERSION: Increment on ANY git push (overall release version)
 final String SALUSSWITCH_COMPONENT_NAME = "Salus_Switch driver"
 final String SALUSSWITCH_COMPONENT_VERSION = "0.1.8"
-final String SALUSSWITCH_PACKAGE_VERSION = "0.1.9"
+final String SALUSSWITCH_PACKAGE_VERSION = "0.1.10"
 final String SALUSSWITCH_BUILD_VERSION = "Salus_Switch driver version ${SALUSSWITCH_COMPONENT_VERSION} (package ${SALUSSWITCH_PACKAGE_VERSION})"
 
 // For hubitat-deploy version parsing

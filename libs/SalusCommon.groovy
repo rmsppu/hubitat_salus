@@ -10,8 +10,8 @@
 *  - BlubButtons Hubitat Integration 
 *  - Kasa Hubitat Integration
 *
-* Id: f2bc6fe
-* Date: 2026-12-31 21:36:51
+* Id: df0bdb1
+* Date: 2026-12-31 21:46:53
 */ 
 
 library (
@@ -37,7 +37,7 @@ import javax.crypto.spec.IvParameterSpec
 // PACKAGE_VERSION: Increment on ANY git push (overall release version)
 @Field static final String SALUSCOMMON_COMPONENT_NAME = "Salus_Common library"
 @Field static final String SALUSCOMMON_COMPONENT_VERSION = "0.1.8"
-@Field static final String SALUSCOMMON_PACKAGE_VERSION = "0.1.9"
+@Field static final String SALUSCOMMON_PACKAGE_VERSION = "0.1.10"
 @Field static final String SALUSCOMMON_BUILD_VERSION = "Salus_Common library version ${SALUSCOMMON_COMPONENT_VERSION} (package ${SALUSCOMMON_PACKAGE_VERSION})"
 
 // For hubitat-deploy version parsing

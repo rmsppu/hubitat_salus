@@ -1,6 +1,6 @@
-/* Id: 15b1301 */
-/* Date: 2026-12-31 13:35:00 */
-/* Commit: 344 */
+/* Id: df0bdb1 */
+/* Date: 2026-12-31 21:46:53 */
+/* Commit: 364 */
 
 # Overview the hubitat_salus project
 
@@ -31,7 +31,7 @@ This project lives at:
 
 You must make new branch[s] as needed to separate the original code from the Hubitat version.
 
-There must not be any pull requests, commits, or pushes to any other repository.
+There must not be any pull requests, commits, or pushes to any other repository outside rmsppu/hubitat_salus
 
 If source code from another (3rd party) repo will be used in this project, it should be copied into rmsppu/hubitat_salus, with detailed attribution (author name, repo name, etc).
 
@@ -189,10 +189,10 @@ The following 8 files must have version numbers maintained:
 ## Embedded keywords for Github expansion
 Each file MUST include the following comments verbatim near the top of the file:
 
-	/* Id: 15b1301 */
-	/* Date: 2026-12-31 13:35:00 */
+	/* Id: df0bdb1 */
+	/* Date: 2026-12-31 21:46:53 */
 
-If missing, those must be added. The keywords (15b1301, etc) must not be expanded or replaced or changed in any way
+If missing, those must be added. The keywords (df0bdb1, etc) must not be expanded or replaced or changed in any way
 
 ## Revision Control Commit Messages
 All github commit messages MUST start with the name of the IDE, AI model, and agent, with version numbers. For example:

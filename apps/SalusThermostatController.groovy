@@ -7,8 +7,8 @@
  *  This child app is created and managed by the SalusGatewayConnector parent app.
  */
 
- /* Id: 4508984 */
- /* Date: 2026-12-31 21:41:48 */
+ /* Id: df0bdb1 */
+ /* Date: 2026-12-31 21:46:53 */
 
  // Library functions inlined due to Hubitat library bug
  import groovy.transform.Field
@@ -33,9 +33,9 @@
 // COMPONENT_VERSION: Increment when THIS FILE changes (per-source-code version)
 // PACKAGE_VERSION: Increment on ANY git push (overall release version)
 @Field static final String SALUSTHERMOSTATCTRL_COMPONENT_NAME = "Salus_Thermostat_Controller app"
-@Field static final String SALUSTHERMOSTATCTRL_COMPONENT_VERSION = "0.1.9"
-@Field static final String SALUSTHERMOSTATCTRL_PACKAGE_VERSION = "0.1.9"
-@Field static final String SALUSTHERMOSTATCTRL_BUILD_VERSION = "Salus_Thermostat_Controller app version 0.1.9 (package 0.1.9)"
+@Field static final String SALUSTHERMOSTATCTRL_COMPONENT_VERSION = "0.1.10"
+@Field static final String SALUSTHERMOSTATCTRL_PACKAGE_VERSION = "0.1.10"
+@Field static final String SALUSTHERMOSTATCTRL_BUILD_VERSION = "Salus_Thermostat_Controller app version 0.1.10 (package 0.1.10)"
 
 def appVersion() { return "0.1.8" }
 
@@ -247,6 +247,7 @@ void createVirtualThermostatDevice(String label, String dni) {
     try {
         // Create a child device using a thermostat driver
         String deviceId = createChildDevice(
+                "Salus_for_Hubitat",
                 "SalusThermostat",  // This would be the driver name
                 [
                     name: label,
