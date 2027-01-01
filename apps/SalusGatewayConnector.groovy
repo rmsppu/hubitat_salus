@@ -493,7 +493,7 @@ def pageMain() {
  void createClimateChildDevice(String id, Map d) {
      log.info "Creating thermostat: ${d.name} (${id})"
      try {
-       def child = addChildApp("Salus_for_Hubitat:Salus Thermostat Controller", [deviceId:id, deviceName:d.name, deviceModel:d.model, temperatureUnit:state.temperatureUnit])
+       def child = addChildApp("Salus_for_Hubitat", "Salus Thermostat Controller", d.name, [deviceId:id, deviceName:d.name, deviceModel:d.model, temperatureUnit:state.temperatureUnit])
        state.deviceMap[id] = [childAppId:child.id, virtualDni:"salus_thermostat_${id}"]
        log.info "Created thermostat child app id=${child?.id}"
      } catch (Exception e) { log.error "Failed to create thermostat child: ${e}" }
@@ -510,7 +510,7 @@ def pageMain() {
  void createSwitchChildDevice(String id, Map d) {
      log.info "Creating switch: ${d.name} (${id})"
      try {
-       def child = addChildApp("Salus_for_Hubitat:Salus Switch Controller", [deviceId:id, deviceName:d.name, deviceModel:d.model])
+       def child = addChildApp("Salus_for_Hubitat", "Salus Switch Controller", d.name, [deviceId:id, deviceName:d.name, deviceModel:d.model])
        state.deviceMap[id] = [childAppId:child.id, virtualDni:"salus_switch_${id}"]
        log.info "Created switch child app id=${child?.id}"
      } catch (Exception e) { log.error "Failed to create switch child: ${e}" }
