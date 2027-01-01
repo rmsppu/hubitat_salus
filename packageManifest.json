@@ -10,12 +10,14 @@
   "homepage": "https://github.com/rmsppu/hubitat_salus",
   "repository": "https://github.com/rmsppu/hubitat_salus",
   "category": "Integrations",
-  "tags": ["Salus", "Thermostat", "Gateway", "HVAC"],
+  "tags": [
+    "Salus",
+    "Thermostat",
+    "Gateway",
+    "HVAC"
+  ],
   "minimumHEVersion": "2.5.2",
   "dateReleased": "2027-01-01",
-  "requirements": {
-    "firmware": "2.5.2"
-  },
   "drivers": [
     {
       "name": "Salus Thermostat",
