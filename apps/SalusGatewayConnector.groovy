@@ -269,9 +269,9 @@ def pageMain() {
          if (!pd || !(pd instanceof Map)) throw new Exception("Invalid JSON")
          Map cl = [:], sw = [:]
          if (pd.id && pd.id instanceof List) {
-	     log.debug "pd.id exists, attempting to map it"
+// 	     log.debug "pd.id exists, attempting to map it"
              pd.id.each { o ->
-                 if (!(o instanceof Map))  { log.debug "pid.id !(o instanceof Map)" ; return }
+//                  if (!(o instanceof Map))  { log.debug "pid.id !(o instanceof Map)" ; return }
                  def d = o.data, dl = o.DeviceL, zdo = o.sZDO, th = o.sIT600TH, wc = o.sIT600WC
                  if (!d || !d.UniID) return
                   def uid = d.UniID.toLowerCase()
@@ -291,16 +291,16 @@ def pageMain() {
                  }
              }
          } else if (pd.climate) {
-             log.debug "in (pd.climate)"
+//              log.debug "in (pd.climate)"
              if (pd.climate instanceof Map) cl = pd.climate
              else if (pd.climate instanceof List) pd.climate.eachWithIndex { it, i -> if (it instanceof Map && it.id) cl[it.id]=it else if (it instanceof Map) cl["climate_${i}"]=it }
          }
          if (pd.switch) {
-             log.debug "in (pd.switch)"
+//              log.debug "in (pd.switch)"
              if (pd.switch instanceof Map) sw = pd.switch
              else if (pd.switch instanceof List) pd.switch.eachWithIndex { it, i -> if (it instanceof Map && it.id) sw[it.id]=it else if (it instanceof Map) sw["switch_${i}"]=it }
          }
-         log.debug "Parsed devices: climate=${cl.size()}, switch=${sw.size()}"
+//          log.debug "Parsed devices: climate=${cl.size()}, switch=${sw.size()}"
          processGatewayData([climate:cl, switch:sw])
          setGatewayStatus("connected")
          state.consecutiveFailures = 0
@@ -479,7 +479,7 @@ def pageMain() {
  void sendEventToChild(String id, Map d, String type) {
      def info = getDeviceInfo(id)
      if (info && info.childAppId) {
-         def child = getChildApp(info.childAppId)
+         def child = getChildApp("${info.childAppId}")
          if (child) {
              try { child.handleGatewayUpdate(d, type) } catch(e) { log.warn "Child event error: ${e}" }
          }
@@ -502,7 +502,7 @@ def pageMain() {
  void updateClimateChildDevice(String id, Map d) {
      def info = getDeviceInfo(id)
      if (info && info.childAppId) {
-         def child = getChildApp(info.childAppId)
+         def child = getChildApp("${info.childAppId}")
          if (child) { try { child.updateDeviceState(d, "climate") } catch(e) { log.warn "Update climate error: ${e}" } }
      }
  }
@@ -519,7 +519,7 @@ def pageMain() {
  void updateSwitchChildDevice(String id, Map d) {
      def info = getDeviceInfo(id)
      if (info && info.childAppId) {
-         def child = getChildApp(info.childAppId)
+         def child = getChildApp("${info.childAppId}")
          if (child) { try { child.updateDeviceState(d, "switch") } catch(e) { log.warn "Update switch error: ${e}" } }
      }
  }
@@ -530,7 +530,7 @@ def pageMain() {
          if (!current.contains(id)) {
              def info = state.deviceMap[id]
              if (info?.childAppId) {
-                 def child = getChildApp(info.childAppId)
+                 def child = getChildApp("${info.childAppId}")
                  if (child) { try { child.uninstall() } catch(e) { log.warn "Uninstall child error: ${e}" } }
              }
              state.deviceMap.remove(id)
@@ -591,7 +591,7 @@ def pageMain() {
  void sendEvent(String name, Map data) {
      state.deviceMap?.each { id, info ->
          if (info.childAppId) {
-             def child = getChildApp(info.childAppId)
+             def child = getChildApp("${info.childAppId}")
              if (child) { try { child.handleEvent(name, data) } catch(e) { log.warn "Event error: ${e}" } }
          }
      }
