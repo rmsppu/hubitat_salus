@@ -1,37 +1,37 @@
 {
   "id": "salus-gateway-connector",
-  "name": "Salus Gateway Connector",
   "packageName": "Salus Gateway Connector",
-  "version": "0.1.6",
-  "description": "Salus Universal Gateway (UG888) integration for Hubitat Elevation. Supports Salus Wireless Thermostat (AWRT10RF/AS20WRF) and Wireless Pump Relay Control (AKL04P).",
+  "name": "Salus Gateway Connector",
+  "version": "0.1.9",
+  "description": "Salus Universal Gateway (UG800/UGE600) integration for Hubitat Elevation. Supports Salus Wireless Thermostat (AWRT10RF/AS20WRF) and Wireless Pump Relay Control (AKL04P).",
   "author": "rmsppu@github.com",
   "license": "MIT",
-  "releaseNotes": "",
+  "releaseNotes": "Version 0.1.9: Fixed child-app creation and getChildApp lookup; corrected DeviceSubType parsing; aligned manifest and package version for HPM.",
   "homepage": "https://github.com/rmsppu/hubitat_salus",
   "repository": "https://github.com/rmsppu/hubitat_salus",
   "category": "Integrations",
-  "keywords": ["salus", "thermostat", "gateway", "heating", "hvac"],
-  "minimumHEVersion": "2.3.0",
-  "dateReleased": "2026-12-06",
+  "tags": ["Salus", "Thermostat", "Gateway", "HVAC"],
+  "minimumHEVersion": "2.5.2",
+  "dateReleased": "2027-01-01",
   "requirements": {
-    "firmware": "2.3.0"
+    "firmware": "2.5.2"
   },
   "drivers": [
     {
       "name": "Salus Thermostat",
       "namespace": "Salus_for_Hubitat",
       "description": "Virtual thermostat device for Salus heating systems (radiator/baseboard)",
-	"location": "https://raw.githubusercontent.com/rmsppu/hubitat_salus/refs/heads/main/drivers/SalusThermostat.groovy",
-	"required": true,
-	"oauth": false
+      "location": "https://raw.githubusercontent.com/rmsppu/hubitat_salus/refs/heads/main/drivers/SalusThermostat.groovy",
+      "required": true,
+      "oauth": false
     },
     {
       "name": "Salus Switch (Status Only)",
       "namespace": "Salus_for_Hubitat",
       "description": "Virtual switch device for displaying Salus relay zone status (control via gateway only)",
-	"location": "https://raw.githubusercontent.com/rmsppu/hubitat_salus/refs/heads/main/drivers/SalusSwitch.groovy",
-	"required": false,
-	"oauth": false
+      "location": "https://raw.githubusercontent.com/rmsppu/hubitat_salus/refs/heads/main/drivers/SalusSwitch.groovy",
+      "required": false,
+      "oauth": false
     }
   ],
   "apps": [
@@ -40,24 +40,24 @@
       "namespace": "Salus_for_Hubitat",
       "description": "Connects to Salus Universal Gateway to manage thermostats and relay zones",
       "singleInstance": true,
-	"location": "https://raw.githubusercontent.com/rmsppu/hubitat_salus/refs/heads/main/apps/SalusGatewayConnector.groovy",
-	"oauth": false
+      "location": "https://raw.githubusercontent.com/rmsppu/hubitat_salus/refs/heads/main/apps/SalusGatewayConnector.groovy",
+      "oauth": false
     },
     {
       "name": "Salus Thermostat Controller",
       "namespace": "Salus_for_Hubitat",
       "description": "Controls a Salus thermostat and creates a virtual thermostat device",
-	"location": "https://raw.githubusercontent.com/rmsppu/hubitat_salus/refs/heads/main/apps/SalusThermostatController.groovy",
-	"required": true,
-	"oauth": false
+      "location": "https://raw.githubusercontent.com/rmsppu/hubitat_salus/refs/heads/main/apps/SalusThermostatController.groovy",
+      "required": true,
+      "oauth": false
     },
     {
       "name": "Salus Switch Controller",
       "namespace": "Salus_for_Hubitat",
       "description": "Controls a Salus switch (relay zone) for status display",
-	"location": "https://raw.githubusercontent.com/rmsppu/hubitat_salus/refs/heads/main/apps/SalusSwitchController.groovy",
-	"required": true,
-	"oauth": false
+      "location": "https://raw.githubusercontent.com/rmsppu/hubitat_salus/refs/heads/main/apps/SalusSwitchController.groovy",
+      "required": true,
+      "oauth": false
     }
   ],
   "libraries": [
@@ -65,12 +65,9 @@
       "name": "SalusCommon",
       "namespace": "Salus_for_Hubitat",
       "description": "Common constants and utility functions for Salus devices",
-	"location": "https://raw.githubusercontent.com/rmsppu/hubitat_salus/refs/heads/main/libs/SalusCommon.groovy",
-	"required": true,
-	"oauth": false
+      "location": "https://raw.githubusercontent.com/rmsppu/hubitat_salus/refs/heads/main/libs/SalusCommon.groovy",
+      "required": true,
+      "oauth": false
     }
-  ],
-  "releaseNotes": "Version 0.1.6: Syntax fixes for Hubitat Groovy 2.4 parser compatibility. Fixed SalusGatewayConnector parsing errors (inlined isConfigured, removed helper methods, fixed validateEuid, fixed boolean expressions). All parser tests pass.",
-  "minHubitatVersion": "2.3.0",
-  "maxHubitatVersion": ""
+  ]
 }

@@ -1,5 +1,5 @@
-/* Id: 63490ac */
-/* Date: 2026-12-06 18:29:04 */
+/* Id: f2bc6fe */
+/* Date: 2026-12-31 21:36:51 */
 
 /**
  * HubitatShim.groovy - Hubitat API Shim for Standalone Execution
@@ -24,7 +24,7 @@
 // PACKAGE_VERSION: Increment on ANY git push (overall release version)
 @Field static final String HUBITATSHIM_COMPONENT_NAME = "Hubitat_Shim library"
 @Field static final String HUBITATSHIM_COMPONENT_VERSION = "0.1.6"
-@Field static final String HUBITATSHIM_PACKAGE_VERSION = "0.1.6"
+@Field static final String HUBITATSHIM_PACKAGE_VERSION = "0.1.9"
 @Field static final String HUBITATSHIM_BUILD_VERSION = "Hubitat_Shim library version ${HUBITATSHIM_COMPONENT_VERSION} (package ${HUBITATSHIM_PACKAGE_VERSION})"
 
 // For hubitat-deploy version parsing
