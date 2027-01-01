@@ -7,8 +7,8 @@
  *  This child app is created and managed by the SalusGatewayConnector parent app.
  */
 
- /* Id: f2bc6fe */
- /* Date: 2026-12-31 21:36:51 */
+ /* Id: 4508984 */
+ /* Date: 2026-12-31 21:41:48 */
 
  // Library functions inlined due to Hubitat library bug
  import groovy.transform.Field
@@ -33,9 +33,9 @@
 // COMPONENT_VERSION: Increment when THIS FILE changes (per-source-code version)
 // PACKAGE_VERSION: Increment on ANY git push (overall release version)
 @Field static final String SALUSTHERMOSTATCTRL_COMPONENT_NAME = "Salus_Thermostat_Controller app"
-@Field static final String SALUSTHERMOSTATCTRL_COMPONENT_VERSION = "0.1.8"
+@Field static final String SALUSTHERMOSTATCTRL_COMPONENT_VERSION = "0.1.9"
 @Field static final String SALUSTHERMOSTATCTRL_PACKAGE_VERSION = "0.1.9"
-@Field static final String SALUSTHERMOSTATCTRL_BUILD_VERSION = "Salus_Thermostat_Controller app version 0.1.8 (package 0.1.8)"
+@Field static final String SALUSTHERMOSTATCTRL_BUILD_VERSION = "Salus_Thermostat_Controller app version 0.1.9 (package 0.1.9)"
 
 def appVersion() { return "0.1.8" }
 

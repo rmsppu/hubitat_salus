@@ -77,9 +77,9 @@ String decryptPayload(byte[] ciphertext, String euid) {
 
 // Version
   @Field static final String SALUSGATEWAY_COMPONENT_NAME = "Salus_Gateway_Connector app"
-  @Field static final String SALUSGATEWAY_COMPONENT_VERSION = "0.1.13"
+  @Field static final String SALUSGATEWAY_COMPONENT_VERSION = "0.1.14"
   @Field static final String SALUSGATEWAY_PACKAGE_VERSION = "0.1.9"
-  @Field static final String SALUSGATEWAY_BUILD_VERSION = "Salus_Gateway_Connector app version 0.1.11 (package 0.1.8)"
+  @Field static final String SALUSGATEWAY_BUILD_VERSION = "Salus_Gateway_Connector app version 0.1.14 (package 0.1.9)"
   @Field static final Integer POLL_INTERVAL_MINUTES = 5
   @Field static final Integer MAX_COMMAND_RETRIES = 3
   @Field static final List<Integer> COMMAND_RETRY_DELAYS = [5, 15, 30]
