@@ -1,0 +1,12 @@
+{
+  "author": "rmsppu@github.com",
+  "packages": [
+    {
+      "id": "d9953c16-1410-431b-b7dc-b321ca4d8021",
+      "name": "Salus Gateway Connector",
+      "category": "Integrations",
+      "location": "https://raw.githubusercontent.com/rmsppu/hubitat_salus/main/packageManifest.json",
+      "description": "Salus Universal Gateway integration for Hubitat"
+    }
+  ]
+}
