@@ -77,9 +77,9 @@ String decryptPayload(byte[] ciphertext, String euid) {
 
 // Version
   @Field static final String SALUSGATEWAY_COMPONENT_NAME = "Salus_Gateway_Connector app"
-  @Field static final String SALUSGATEWAY_COMPONENT_VERSION = "0.1.14"
+  @Field static final String SALUSGATEWAY_COMPONENT_VERSION = "0.1.15"
   @Field static final String SALUSGATEWAY_PACKAGE_VERSION = "0.1.10"
-  @Field static final String SALUSGATEWAY_BUILD_VERSION = "Salus_Gateway_Connector app version 0.1.14 (package 0.1.9)"
+  @Field static final String SALUSGATEWAY_BUILD_VERSION = "Salus_Gateway_Connector app version ${SALUSGATEWAY_COMPONENT_VERSION} (package ${SALUSGATEWAY_PACKAGE_VERSION})"
   @Field static final Integer POLL_INTERVAL_MINUTES = 5
   @Field static final Integer MAX_COMMAND_RETRIES = 3
   @Field static final List<Integer> COMMAND_RETRY_DELAYS = [5, 15, 30]
@@ -476,68 +476,68 @@ def pageMain() {
      cleanupRemovedDevices(gd)
  }
 
- void sendEventToChild(String id, Map d, String type) {
-     def info = getDeviceInfo(id)
-     if (info && info.childAppId) {
-         def child = getChildApp("${info.childAppId}")
-         if (child) {
-             try { child.handleGatewayUpdate(d, type) } catch(e) { log.warn "Child event error: ${e}" }
-         }
-     }
- }
+void sendEventToChild(String id, Map d, String type) {
+      def info = getDeviceInfo(id)
+      if (info && info.childAppName) {
+          def child = getChildApp(info.childAppName)
+          if (child) {
+              try { child.handleGatewayUpdate(d, type) } catch(e) { log.warn "Child event error: ${e}" }
+          }
+      }
+  }
 
   Map getDeviceInfo(String id) {
       return state.deviceMap?.get(id)
   }
 
- void createClimateChildDevice(String id, Map d) {
-     log.info "Creating thermostat: ${d.name} (${id})"
-     try {
-       def child = addChildApp("Salus_for_Hubitat", "Salus Thermostat Controller", d.name, [deviceId:id, deviceName:d.name, deviceModel:d.model, temperatureUnit:state.temperatureUnit])
-       state.deviceMap[id] = [childAppId:child.id, virtualDni:"salus_thermostat_${id}"]
-       log.info "Created thermostat child app id=${child?.id}"
-     } catch (Exception e) { log.error "Failed to create thermostat child: ${e}" }
- }
+void createClimateChildDevice(String id, Map d) {
+      log.info "Creating thermostat: ${d.name} (${id})"
+      try {
+        def child = addChildApp("Salus_for_Hubitat", "Salus Thermostat Controller", d.name, [deviceId:id, deviceName:d.name, deviceModel:d.model, temperatureUnit:state.temperatureUnit])
+        state.deviceMap[id] = [childAppId:child.id, childAppName:"${child.namespace}:${child.name}", virtualDni:"salus_thermostat_${id}"]
+        log.info "Created thermostat child app id=${child?.id}, name=${child?.namespace}:${child?.name}"
+      } catch (Exception e) { log.error "Failed to create thermostat child: ${e}" }
+  }
 
- void updateClimateChildDevice(String id, Map d) {
-     def info = getDeviceInfo(id)
-     if (info && info.childAppId) {
-         def child = getChildApp("${info.childAppId}")
-         if (child) { try { child.updateDeviceState(d, "climate") } catch(e) { log.warn "Update climate error: ${e}" } }
-     }
- }
+void updateClimateChildDevice(String id, Map d) {
+      def info = getDeviceInfo(id)
+      if (info && info.childAppName) {
+          def child = getChildApp(info.childAppName)
+          if (child) { try { child.updateDeviceState(d, "climate") } catch(e) { log.warn "Update climate error: ${e}" } }
+      }
+  }
 
- void createSwitchChildDevice(String id, Map d) {
-     log.info "Creating switch: ${d.name} (${id})"
-     try {
-       def child = addChildApp("Salus_for_Hubitat", "Salus Switch Controller", d.name, [deviceId:id, deviceName:d.name, deviceModel:d.model])
-       state.deviceMap[id] = [childAppId:child.id, virtualDni:"salus_switch_${id}"]
-       log.info "Created switch child app id=${child?.id}"
-     } catch (Exception e) { log.error "Failed to create switch child: ${e}" }
- }
+void createSwitchChildDevice(String id, Map d) {
+      log.info "Creating switch: ${d.name} (${id})"
+      try {
+        def child = addChildApp("Salus_for_Hubitat", "Salus Switch Controller", d.name, [deviceId:id, deviceName:d.name, deviceModel:d.model])
+        state.deviceMap[id] = [childAppId:child.id, childAppName:"${child.namespace}:${child.name}", virtualDni:"salus_switch_${id}"]
+        log.info "Created switch child app id=${child?.id}, name=${child?.namespace}:${child?.name}"
+      } catch (Exception e) { log.error "Failed to create switch child: ${e}" }
+  }
 
- void updateSwitchChildDevice(String id, Map d) {
-     def info = getDeviceInfo(id)
-     if (info && info.childAppId) {
-         def child = getChildApp("${info.childAppId}")
-         if (child) { try { child.updateDeviceState(d, "switch") } catch(e) { log.warn "Update switch error: ${e}" } }
-     }
- }
+void updateSwitchChildDevice(String id, Map d) {
+      def info = getDeviceInfo(id)
+      if (info && info.childAppName) {
+          def child = getChildApp(info.childAppName)
+          if (child) { try { child.updateDeviceState(d, "switch") } catch(e) { log.warn "Update switch error: ${e}" } }
+      }
+  }
 
- void cleanupRemovedDevices(Map gd) {
-     def current = (gd.climate?.keySet() ?: []) + (gd.switch?.keySet() ?: [])
-     state.deviceMap?.keySet()?.each { id ->
-         if (!current.contains(id)) {
-             def info = state.deviceMap[id]
-             if (info?.childAppId) {
-                 def child = getChildApp("${info.childAppId}")
-                 if (child) { try { child.uninstall() } catch(e) { log.warn "Uninstall child error: ${e}" } }
-             }
-             state.deviceMap.remove(id)
-             log.info "Removed device: ${id}"
-         }
-     }
- }
+void cleanupRemovedDevices(Map gd) {
+      def current = (gd.climate?.keySet() ?: []) + (gd.switch?.keySet() ?: [])
+      state.deviceMap?.keySet()?.each { id ->
+          if (!current.contains(id)) {
+              def info = state.deviceMap[id]
+              if (info?.childAppName) {
+                  def child = getChildApp(info.childAppName)
+                  if (child) { try { child.uninstall() } catch(e) { log.warn "Uninstall child error: ${e}" } }
+              }
+              state.deviceMap.remove(id)
+              log.info "Removed device: ${id}"
+          }
+      }
+  }
 
  void executeGatewayCommandWithRetry(String deviceId, String command, Map params, int retry=0) {
      if (retry > MAX_COMMAND_RETRIES) { log.error "Max retries for ${command}"; sendEvent("command_failed", [deviceId:deviceId, command:command, error:"Max retries"]); return }
